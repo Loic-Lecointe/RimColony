@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String?
+  email        String   @unique
+  passwordHash String?
+  image        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  colonies Colony[]
+}
+
+model Colony {
+  id          String       @id @default(cuid())
+  userId      String
+  name        String
+  slug        String
+  biome       String?
+  storyteller String?
+  difficulty  String?
+  currentDay  Int?
+  currentYear Int?
+  status      ColonyStatus @default(ongoing)
+  mainGoal    String?
+  description String?
+  archivedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug])
+  @@index([userId])
+  @@index([status])
+}
+
+enum ColonyStatus {
+  ongoing
+  completed
+  abandoned
+  lost
+  archived
+}

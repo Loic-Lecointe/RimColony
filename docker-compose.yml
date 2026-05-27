@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: rimcolony-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rimcolony
+      POSTGRES_PASSWORD: rimcolony_password
+      POSTGRES_DB: rimcolony_manager
+    ports:
+      - "5432:5432"
+    volumes:
+      - rimcolony_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  rimcolony_postgres_data:

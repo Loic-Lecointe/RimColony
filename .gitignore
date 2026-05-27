@@ -49,3 +49,10 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+/lib/generated/prisma
+
+/lib/generated/prisma
+
+# Prisma generated client
+generated/prisma/

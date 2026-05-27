@@ -1,0 +1,97 @@
+"use server";
+
+import { hash } from "bcryptjs";
+import { AuthError } from "next-auth";
+
+import { signIn } from "@/auth";
+import { db } from "@/lib/db";
+
+import { loginSchema, registerSchema } from "./schemas";
+
+export type AuthFormState = {
+  error?: string;
+};
+
+export async function loginUser(
+  _previousState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const parsedFields = loginSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsedFields.success) {
+    return {
+      error: "Merci de vérifier les informations saisies.",
+    };
+  }
+
+  try {
+    await signIn("credentials", {
+      email: parsedFields.data.email,
+      password: parsedFields.data.password,
+      redirectTo: "/dashboard",
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return {
+        error: "Email ou mot de passe incorrect.",
+      };
+    }
+
+    throw error;
+  }
+
+  return {};
+}
+
+export async function registerUser(
+  _previousState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const parsedFields = registerSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsedFields.success) {
+    return {
+      error: "Merci de vérifier les informations saisies.",
+    };
+  }
+
+  const existingUser = await db.user.findUnique({
+    where: {
+      email: parsedFields.data.email,
+    },
+  });
+
+  if (existingUser) {
+    return {
+      error: "Un compte existe déjà avec cette adresse email.",
+    };
+  }
+
+  const passwordHash = await hash(parsedFields.data.password, 12);
+
+  await db.user.create({
+    data: {
+      name: parsedFields.data.name,
+      email: parsedFields.data.email,
+      passwordHash,
+    },
+  });
+
+  try {
+    await signIn("credentials", {
+      email: parsedFields.data.email,
+      password: parsedFields.data.password,
+      redirectTo: "/dashboard",
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return {
+        error: "Le compte a été créé, mais la connexion automatique a échoué.",
+      };
+    }
+
+    throw error;
+  }
+
+  return {};
+}
