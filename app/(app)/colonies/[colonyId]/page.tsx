@@ -4,14 +4,10 @@ import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { getUserColonyById } from "@/features/colonies/queries";
-
-const statusLabels = {
-  ongoing: "En cours",
-  completed: "Terminée",
-  abandoned: "Abandonnée",
-  lost: "Perdue",
-  archived: "Archivée",
-};
+import {
+  colonyStatusLabels,
+  type ColonyStatusValue,
+} from "@/features/colonies/constants";
 
 type ColonyPageProps = {
   params: Promise<{
@@ -58,7 +54,7 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
         </div>
 
         <span className="text-muted-foreground w-fit rounded-full border px-3 py-1 text-sm font-medium">
-          {statusLabels[colony.status]}
+          {colonyStatusLabels[colony.status as ColonyStatusValue]}
         </span>
       </div>
 
@@ -131,6 +127,15 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
           <h2 className="font-semibold">Ressources</h2>
           <p className="text-muted-foreground mt-2 text-sm">
             Suivre les stocks critiques et les seuils.
+          </p>
+        </Link>
+        <Link
+          className="bg-card hover:bg-accent rounded-2xl border p-5 shadow-sm transition-colors"
+          href={`/colonies/${colony.id}/settings` as Route}
+        >
+          <h2 className="font-semibold">Paramètres</h2>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Modifier les informations générales et le statut.
           </p>
         </Link>
       </section>

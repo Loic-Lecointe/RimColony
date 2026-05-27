@@ -4,14 +4,10 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { getUserColonies } from "@/features/colonies/queries";
-
-const statusLabels = {
-  ongoing: "En cours",
-  completed: "Terminée",
-  abandoned: "Abandonnée",
-  lost: "Perdue",
-  archived: "Archivée",
-};
+import {
+  colonyStatusLabels,
+  type ColonyStatusValue,
+} from "@/features/colonies/constants";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -63,7 +59,7 @@ export default async function DashboardPage() {
                 </div>
 
                 <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs font-medium">
-                  {statusLabels[colony.status]}
+                  {colonyStatusLabels[colony.status as ColonyStatusValue]}
                 </span>
               </div>
 

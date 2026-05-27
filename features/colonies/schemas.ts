@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { colonyStatuses } from "./constants";
+
 function emptyStringToUndefined(value: unknown) {
   return value === "" ? undefined : value;
 }
@@ -27,4 +29,9 @@ export const createColonySchema = z.object({
   description: optionalString(1000),
 });
 
+export const updateColonySchema = createColonySchema.extend({
+  status: z.enum(colonyStatuses),
+});
+
 export type CreateColonyInput = z.infer<typeof createColonySchema>;
+export type UpdateColonyInput = z.infer<typeof updateColonySchema>;
