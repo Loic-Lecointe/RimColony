@@ -43,27 +43,38 @@ export default async function ColonistPage({ params }: ColonistPageProps) {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-3">
-        <Link
-          className="text-muted-foreground text-sm underline underline-offset-4"
-          href={`/colonies/${colonist.colony.id}/colonists` as Route}
-        >
-          ← Retour aux colons
-        </Link>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-3">
+          <Link
+            className="text-muted-foreground text-sm underline underline-offset-4"
+            href={`/colonies/${colonist.colony.id}/colonists` as Route}
+          >
+            ← Retour aux colons
+          </Link>
 
-        <div className="space-y-2">
-          <p className="text-muted-foreground text-sm font-medium">
-            {colonist.colony.name}
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {colonist.name}
-          </h1>
-          <p className="text-muted-foreground">
-            {colonist.nickname
-              ? `Surnom : ${colonist.nickname}`
-              : "Aucun surnom"}
-          </p>
+          <div className="space-y-2">
+            <p className="text-muted-foreground text-sm font-medium">
+              {colonist.colony.name}
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight">
+              {colonist.name}
+            </h1>
+            <p className="text-muted-foreground">
+              {colonist.nickname
+                ? `Surnom : ${colonist.nickname}`
+                : "Aucun surnom"}
+            </p>
+          </div>
         </div>
+
+        <Link
+          className="bg-primary text-primary-foreground w-fit rounded-md px-4 py-2 text-sm font-medium"
+          href={
+            `/colonies/${colonist.colony.id}/colonists/${colonist.id}/edit` as Route
+          }
+        >
+          Modifier
+        </Link>
       </div>
 
       <section className="grid gap-4 md:grid-cols-3">

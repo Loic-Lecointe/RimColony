@@ -3,17 +3,65 @@
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
+import type { ZodError } from "zod";
 
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 
 import { skillNames } from "./constants";
-import { createColonistSchema } from "./schemas";
+import {
+  createColonistSchema,
+  updateColonistSchema,
+  updateSkillsSchema,
+} from "./schemas";
 
 export type ColonistFormState = {
   error?: string;
+  success?: string;
   fieldErrors?: Record<string, string[] | undefined>;
 };
+
+function formatSkillErrors(
+  error: ZodError,
+  submittedSkills: Array<{ name: string }>,
+): Record<string, string[]> {
+  const fieldErrors: Record<string, string[]> = {};
+
+  for (const issue of error.issues) {
+    const [root, index, field] = issue.path;
+
+    if (
+      root === "skills" &&
+      typeof index === "number" &&
+      typeof field === "string"
+    ) {
+      const skillName = submittedSkills[index]?.name;
+
+      if (skillName) {
+        const key = `${skillName}.${field}`;
+        fieldErrors[key] = [...(fieldErrors[key] ?? []), issue.message];
+      }
+    }
+  }
+
+  return fieldErrors;
+}
+
+async function getOwnedColonist(
+  userId: string,
+  colonyId: string,
+  colonistId: string,
+) {
+  return db.colonist.findFirst({
+    where: {
+      id: colonistId,
+      colonyId,
+      colony: {
+        userId,
+      },
+    },
+  });
+}
 
 export async function createColonist(
   colonyId: string,
@@ -72,4 +120,133 @@ export async function createColonist(
   revalidatePath(`/colonies/${colony.id}/colonists`);
 
   redirect(`/colonies/${colony.id}/colonists/${colonist.id}` as Route);
+}
+
+export async function updateColonist(
+  colonyId: string,
+  colonistId: string,
+  _previousState: ColonistFormState,
+  formData: FormData,
+): Promise<ColonistFormState> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/login" as Route);
+  }
+
+  const colonist = await getOwnedColonist(
+    session.user.id,
+    colonyId,
+    colonistId,
+  );
+
+  if (!colonist) {
+    notFound();
+  }
+
+  const parsedFields = updateColonistSchema.safeParse(
+    Object.fromEntries(formData),
+  );
+
+  if (!parsedFields.success) {
+    return {
+      error: "Merci de vérifier les informations saisies.",
+      fieldErrors: parsedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  await db.colonist.update({
+    where: {
+      id: colonist.id,
+    },
+    data: {
+      name: parsedFields.data.name,
+      nickname: parsedFields.data.nickname ?? null,
+      biologicalAge: parsedFields.data.biologicalAge ?? null,
+      role: parsedFields.data.role ?? null,
+      status: parsedFields.data.status,
+      healthNotes: parsedFields.data.healthNotes ?? null,
+      personalNotes: parsedFields.data.personalNotes ?? null,
+    },
+  });
+
+  revalidatePath(`/colonies/${colonyId}`);
+  revalidatePath(`/colonies/${colonyId}/colonists`);
+  revalidatePath(`/colonies/${colonyId}/colonists/${colonistId}`);
+
+  return {
+    success: "La fiche du colon a été mise à jour.",
+  };
+}
+
+export async function updateColonistSkills(
+  colonyId: string,
+  colonistId: string,
+  _previousState: ColonistFormState,
+  formData: FormData,
+): Promise<ColonistFormState> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/login" as Route);
+  }
+
+  const colonist = await getOwnedColonist(
+    session.user.id,
+    colonyId,
+    colonistId,
+  );
+
+  if (!colonist) {
+    notFound();
+  }
+
+  const submittedSkills = skillNames.map((skillName) => ({
+    name: skillName,
+    level: formData.get(`${skillName}.level`),
+    passion: formData.get(`${skillName}.passion`),
+  }));
+
+  const parsedFields = updateSkillsSchema.safeParse({
+    skills: submittedSkills,
+  });
+
+  if (!parsedFields.success) {
+    return {
+      error: "Merci de vérifier les compétences saisies.",
+      fieldErrors: formatSkillErrors(parsedFields.error, submittedSkills),
+    };
+  }
+
+  await db.$transaction(
+    parsedFields.data.skills.map((skill) =>
+      db.skill.upsert({
+        where: {
+          colonistId_name: {
+            colonistId: colonist.id,
+            name: skill.name,
+          },
+        },
+        update: {
+          level: skill.level,
+          passion: skill.passion,
+        },
+        create: {
+          colonistId: colonist.id,
+          name: skill.name,
+          level: skill.level,
+          passion: skill.passion,
+        },
+      }),
+    ),
+  );
+
+  revalidatePath(`/colonies/${colonyId}`);
+  revalidatePath(`/colonies/${colonyId}/colonists`);
+  revalidatePath(`/colonies/${colonyId}/colonists/${colonistId}`);
+  revalidatePath(`/colonies/${colonyId}/colonists/${colonistId}/edit`);
+
+  return {
+    success: "Les compétences ont été mises à jour.",
+  };
 }

@@ -33,6 +33,8 @@ export const createColonistSchema = z.object({
   personalNotes: optionalString(1000),
 });
 
+export const updateColonistSchema = createColonistSchema;
+
 export const skillInputSchema = z.object({
   name: z.enum(skillNames),
   level: z.coerce.number().int().min(0, "Minimum 0.").max(20, "Maximum 20."),
