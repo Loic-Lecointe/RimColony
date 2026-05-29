@@ -38,6 +38,8 @@ model Colony {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  colonists Colonist[]
+
   @@unique([userId, slug])
   @@index([userId])
   @@index([status])
@@ -49,4 +51,91 @@ enum ColonyStatus {
   abandoned
   lost
   archived
+}
+
+model Colonist {
+  id            String         @id @default(cuid())
+  colonyId      String
+  name          String
+  nickname      String?
+  biologicalAge Int?
+  role          ColonistRole?
+  status        ColonistStatus @default(alive)
+  healthNotes   String?
+  personalNotes String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  colony Colony @relation(fields: [colonyId], references: [id], onDelete: Cascade)
+
+  skills Skill[]
+  traits Trait[]
+
+  @@index([colonyId])
+  @@index([status])
+  @@index([role])
+}
+
+model Skill {
+  id         String       @id @default(cuid())
+  colonistId String
+  name       SkillName
+  level      Int          @default(0)
+  passion    PassionLevel @default(none)
+
+  colonist Colonist @relation(fields: [colonistId], references: [id], onDelete: Cascade)
+
+  @@unique([colonistId, name])
+  @@index([colonistId])
+}
+
+model Trait {
+  id          String  @id @default(cuid())
+  colonistId  String
+  name        String
+  description String?
+
+  colonist Colonist @relation(fields: [colonistId], references: [id], onDelete: Cascade)
+
+  @@index([colonistId])
+}
+
+enum ColonistStatus {
+  alive
+  dead
+  captured
+  banished
+  absent
+  prisoner
+}
+
+enum ColonistRole {
+  doctor
+  builder
+  researcher
+  cook
+  soldier
+  support
+  generalist
+}
+
+enum PassionLevel {
+  none
+  minor
+  major
+}
+
+enum SkillName {
+  shooting
+  melee
+  construction
+  mining
+  cooking
+  plants
+  animals
+  crafting
+  art
+  medicine
+  social
+  research
 }
