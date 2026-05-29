@@ -1,25 +1,22 @@
+import type { Route } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { db } from "@/lib/db";
-import type { Route } from "next";
+import { getUserColonies } from "@/features/colonies/queries";
+import {
+  colonyStatusLabels,
+  type ColonyStatusValue,
+} from "@/features/colonies/constants";
 
 export default async function DashboardPage() {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/login");
+    redirect("/login" as Route);
   }
 
-  const colonies = await db.colony.findMany({
-    where: {
-      userId: session.user.id,
-    },
-    orderBy: {
-      updatedAt: "desc",
-    },
-  });
+  const colonies = await getUserColonies(session.user.id);
 
   return (
     <div className="space-y-8">
@@ -39,7 +36,7 @@ export default async function DashboardPage() {
 
         <Link
           className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium"
-          href="/colonies/new"
+          href={"/colonies/new" as Route}
         >
           Nouvelle colonie
         </Link>
@@ -52,26 +49,43 @@ export default async function DashboardPage() {
               className="bg-card space-y-4 rounded-2xl border p-5 shadow-sm"
               key={colony.id}
             >
-              <div className="space-y-1">
-                <h2 className="text-xl font-semibold">{colony.name}</h2>
-                <p className="text-muted-foreground text-sm">
-                  {colony.biome ?? "Biome non renseigné"} ·{" "}
-                  {colony.difficulty ?? "Difficulté non renseignée"}
-                </p>
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <h2 className="text-xl font-semibold">{colony.name}</h2>
+                  <p className="text-muted-foreground text-sm">
+                    {colony.biome ?? "Biome non renseigné"} ·{" "}
+                    {colony.difficulty ?? "Difficulté non renseignée"}
+                  </p>
+                </div>
+
+                <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs font-medium">
+                  {colonyStatusLabels[colony.status as ColonyStatusValue]}
+                </span>
               </div>
 
               {colony.mainGoal ? (
                 <p className="text-muted-foreground line-clamp-2 text-sm">
                   {colony.mainGoal}
                 </p>
-              ) : null}
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  Aucun objectif principal défini.
+                </p>
+              )}
 
-              <Link
-                className="inline-flex text-sm font-medium underline underline-offset-4"
-                href={`/colonies/${colony.id}` as Route}
-              >
-                Ouvrir la colonie
-              </Link>
+              <div className="flex items-center justify-between gap-4 pt-2">
+                <p className="text-muted-foreground text-xs">
+                  Jour {colony.currentDay ?? "?"} · Année{" "}
+                  {colony.currentYear ?? "?"}
+                </p>
+
+                <Link
+                  className="text-sm font-medium underline underline-offset-4"
+                  href={`/colonies/${colony.id}` as Route}
+                >
+                  Ouvrir
+                </Link>
+              </div>
             </article>
           ))}
         </div>
@@ -83,6 +97,12 @@ export default async function DashboardPage() {
           <p className="text-muted-foreground mt-2">
             Crée ta première colonie pour commencer le suivi d’une run.
           </p>
+          <Link
+            className="bg-primary text-primary-foreground mt-5 inline-flex rounded-md px-4 py-2 text-sm font-medium"
+            href={"/colonies/new" as Route}
+          >
+            Créer une colonie
+          </Link>
         </div>
       )}
     </div>
