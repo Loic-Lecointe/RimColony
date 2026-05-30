@@ -123,6 +123,28 @@ export default async function ColonistPage({ params }: ColonistPageProps) {
         </div>
       </section>
 
+      <section className="bg-card rounded-2xl border p-6 shadow-sm">
+        <h2 className="text-xl font-semibold">Traits</h2>
+
+        {colonist.traits.length > 0 ? (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {colonist.traits.map((trait) => (
+              <span
+                className="bg-accent rounded-full border px-3 py-1 text-sm"
+                key={trait.id}
+                title={trait.description ?? undefined}
+              >
+                {trait.name}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted-foreground mt-3 text-sm">
+            Aucun trait renseigné.
+          </p>
+        )}
+      </section>
+
       <section className="grid gap-4 md:grid-cols-2">
         <div className="bg-card rounded-2xl border p-6 shadow-sm">
           <h2 className="text-xl font-semibold">Notes de santé</h2>

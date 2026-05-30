@@ -11,6 +11,7 @@ import { db } from "@/lib/db";
 import { skillNames } from "./constants";
 import {
   createColonistSchema,
+  traitSchema,
   updateColonistSchema,
   updateSkillsSchema,
 } from "./schemas";
@@ -249,4 +250,123 @@ export async function updateColonistSkills(
   return {
     success: "Les compétences ont été mises à jour.",
   };
+}
+
+export async function createColonistTrait(
+  colonyId: string,
+  colonistId: string,
+  _previousState: ColonistFormState,
+  formData: FormData,
+): Promise<ColonistFormState> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/login" as Route);
+  }
+
+  const colonist = await getOwnedColonist(
+    session.user.id,
+    colonyId,
+    colonistId,
+  );
+
+  if (!colonist) {
+    notFound();
+  }
+
+  const parsedFields = traitSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsedFields.success) {
+    return {
+      error: "Merci de vérifier le trait saisi.",
+      fieldErrors: parsedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  await db.trait.create({
+    data: {
+      colonistId: colonist.id,
+      name: parsedFields.data.name,
+      description: parsedFields.data.description,
+    },
+  });
+
+  revalidatePath(`/colonies/${colonyId}/colonists`);
+  revalidatePath(`/colonies/${colonyId}/colonists/${colonistId}`);
+  revalidatePath(`/colonies/${colonyId}/colonists/${colonistId}/edit`);
+
+  return {
+    success: "Le trait a été ajouté.",
+  };
+}
+
+export async function deleteColonistTrait(
+  colonyId: string,
+  colonistId: string,
+  traitId: string,
+): Promise<void> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/login" as Route);
+  }
+
+  const trait = await db.trait.findFirst({
+    where: {
+      id: traitId,
+      colonistId,
+      colonist: {
+        colonyId,
+        colony: {
+          userId: session.user.id,
+        },
+      },
+    },
+  });
+
+  if (!trait) {
+    notFound();
+  }
+
+  await db.trait.delete({
+    where: {
+      id: trait.id,
+    },
+  });
+
+  revalidatePath(`/colonies/${colonyId}/colonists`);
+  revalidatePath(`/colonies/${colonyId}/colonists/${colonistId}`);
+  revalidatePath(`/colonies/${colonyId}/colonists/${colonistId}/edit`);
+}
+
+export async function deleteColonist(
+  colonyId: string,
+  colonistId: string,
+): Promise<void> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/login" as Route);
+  }
+
+  const colonist = await getOwnedColonist(
+    session.user.id,
+    colonyId,
+    colonistId,
+  );
+
+  if (!colonist) {
+    notFound();
+  }
+
+  await db.colonist.delete({
+    where: {
+      id: colonist.id,
+    },
+  });
+
+  revalidatePath(`/colonies/${colonyId}`);
+  revalidatePath(`/colonies/${colonyId}/colonists`);
+
+  redirect(`/colonies/${colonyId}/colonists` as Route);
 }

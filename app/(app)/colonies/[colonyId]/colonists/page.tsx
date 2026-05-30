@@ -91,6 +91,19 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                   {colonistStatusLabels[colonist.status as ColonistStatusValue]}
                 </span>
 
+                {colonist.traits.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {colonist.traits.slice(0, 3).map((trait) => (
+                      <span
+                        className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs"
+                        key={trait.id}
+                      >
+                        {trait.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+
                 <div className="space-y-2">
                   <p className="text-sm font-medium">Meilleures compétences</p>
 

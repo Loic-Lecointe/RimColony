@@ -44,3 +44,12 @@ export const skillInputSchema = z.object({
 export const updateSkillsSchema = z.object({
   skills: z.array(skillInputSchema),
 });
+
+export const traitSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Le nom du trait doit contenir au moins 2 caractères.")
+    .max(60, "Le nom du trait ne peut pas dépasser 60 caractères."),
+  description: optionalString(300),
+});

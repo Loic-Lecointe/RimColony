@@ -6,6 +6,8 @@ import { auth } from "@/auth";
 import { EditColonistForm } from "@/features/colonists/components/edit-colonist-form";
 import { EditColonistSkillsForm } from "@/features/colonists/components/edit-colonist-skills-form";
 import { getUserColonistById } from "@/features/colonists/queries";
+import { ColonistTraitsForm } from "@/features/colonists/components/colonist-traits-form";
+import { DeleteColonistButton } from "@/features/colonists/components/delete-colonist-button";
 
 type EditColonistPageProps = {
   params: Promise<{
@@ -84,6 +86,37 @@ export default async function EditColonistPage({
           colonistId={colonist.id}
           colonyId={colonist.colony.id}
           skills={colonist.skills}
+        />
+      </section>
+      <section className="bg-card rounded-2xl border p-6 shadow-sm">
+        <div className="mb-6 space-y-1">
+          <h2 className="text-xl font-semibold">Traits</h2>
+          <p className="text-muted-foreground text-sm">
+            Ajoute des traits libres pour documenter les forces, faiblesses ou
+            particularités du colon.
+          </p>
+        </div>
+
+        <ColonistTraitsForm
+          colonistId={colonist.id}
+          colonyId={colonist.colony.id}
+          traits={colonist.traits}
+        />
+      </section>
+
+      <section className="border-destructive/30 bg-card space-y-4 rounded-2xl border p-6 shadow-sm">
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">Zone sensible</h2>
+          <p className="text-muted-foreground text-sm">
+            Supprime uniquement une fiche créée par erreur. Pour conserver
+            l’histoire de la run, préfère changer le statut du colon en mort,
+            absent ou capturé.
+          </p>
+        </div>
+
+        <DeleteColonistButton
+          colonistId={colonist.id}
+          colonyId={colonist.colony.id}
         />
       </section>
     </div>
