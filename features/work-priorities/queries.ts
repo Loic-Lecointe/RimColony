@@ -18,6 +18,7 @@ export async function getUserColonyWithWorkPriorities(
           name: "asc",
         },
         include: {
+          skills: true,
           workPriorities: true,
         },
       },

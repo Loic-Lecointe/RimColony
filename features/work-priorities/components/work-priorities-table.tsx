@@ -11,6 +11,11 @@ import {
   type PriorityValue,
   type WorkTypeValue,
 } from "../constants";
+import {
+  analyzeWorkPriorityGrid,
+  getIssueMap,
+  type WorkPriorityIssue,
+} from "../suggestions";
 
 type WorkPriorityForTable = {
   id: string;
@@ -18,11 +23,19 @@ type WorkPriorityForTable = {
   priority: number | null;
 };
 
+type SkillForTable = {
+  id: string;
+  name: string;
+  level: number;
+  passion: string;
+};
+
 type ColonistForTable = {
   id: string;
   name: string;
   nickname: string | null;
   role: string | null;
+  skills: SkillForTable[];
   workPriorities: WorkPriorityForTable[];
 };
 
@@ -47,6 +60,18 @@ function getPriorityClassName(priority: PriorityValue) {
     case "disabled":
       return "border-dashed bg-background text-muted-foreground";
   }
+}
+
+function getIssueClassName(issues: WorkPriorityIssue[]) {
+  if (issues.some((issue) => issue.kind === "warning")) {
+    return "ring-2 ring-destructive/60";
+  }
+
+  if (issues.some((issue) => issue.kind === "suggestion")) {
+    return "ring-2 ring-emerald-500/50";
+  }
+
+  return "";
 }
 
 export function WorkPrioritiesTable({
@@ -78,6 +103,13 @@ export function WorkPrioritiesTable({
   }, [colonists]);
 
   const [values, setValues] = useState(initialValues);
+
+  const issues = useMemo(
+    () => analyzeWorkPriorityGrid(colonists, values),
+    [colonists, values],
+  );
+
+  const issueMap = useMemo(() => getIssueMap(issues), [issues]);
 
   function handlePriorityChange(
     colonistId: string,
@@ -124,12 +156,84 @@ export function WorkPrioritiesTable({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {error ? (
         <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-3 text-sm">
           {error}
         </div>
       ) : null}
+
+      <section className="bg-card rounded-2xl border p-5 shadow-sm">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold">Alertes et suggestions</h2>
+          <p className="text-muted-foreground text-sm">
+            Les recommandations sont calculées à partir des compétences, des
+            passions et des priorités actuelles.
+          </p>
+        </div>
+
+        {issues.length > 0 ? (
+          <div className="mt-4 grid gap-3">
+            {issues.slice(0, 8).map((issue) => (
+              <article
+                className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-start sm:justify-between"
+                key={issue.id}
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={
+                        issue.kind === "warning"
+                          ? "border-destructive/40 bg-destructive/10 text-destructive rounded-full border px-2.5 py-1 text-xs font-medium"
+                          : "rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-500"
+                      }
+                    >
+                      {issue.kind === "warning" ? "Incohérence" : "Suggestion"}
+                    </span>
+                    <h3 className="font-semibold">{issue.title}</h3>
+                  </div>
+
+                  <p className="text-muted-foreground text-sm">
+                    {issue.description}
+                  </p>
+
+                  <p className="text-muted-foreground text-xs">
+                    Colon : {issue.colonistName} · Tâche :{" "}
+                    {workTypeLabels[issue.workType]}
+                  </p>
+                </div>
+
+                {issue.recommendedPriority ? (
+                  <button
+                    className="hover:bg-accent w-fit rounded-md border px-3 py-2 text-sm font-medium disabled:opacity-60"
+                    disabled={isPending}
+                    onClick={() =>
+                      handlePriorityChange(
+                        issue.colonistId,
+                        issue.workType,
+                        issue.recommendedPriority!,
+                      )
+                    }
+                    type="button"
+                  >
+                    Appliquer : {priorityLabels[issue.recommendedPriority]}
+                  </button>
+                ) : null}
+              </article>
+            ))}
+
+            {issues.length > 8 ? (
+              <p className="text-muted-foreground text-sm">
+                {issues.length - 8} autre(s) suggestion(s) masquée(s).
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <div className="text-muted-foreground mt-4 rounded-xl border border-dashed p-4 text-sm">
+            Aucune incohérence détectée pour le moment.
+          </div>
+        )}
+      </section>
 
       <div className="bg-card rounded-2xl border shadow-sm">
         <div className="overflow-x-auto">
@@ -170,6 +274,7 @@ export function WorkPrioritiesTable({
                   {workTypes.map((workType) => {
                     const key = `${colonist.id}:${workType}`;
                     const priority = values[key] ?? "disabled";
+                    const cellIssues = issueMap[key] ?? [];
 
                     return (
                       <td className="px-3 py-3 align-middle" key={workType}>
@@ -177,7 +282,7 @@ export function WorkPrioritiesTable({
                           aria-label={`${workTypeLabels[workType]} pour ${colonist.name}`}
                           className={`w-full rounded-md border px-2 py-1.5 text-sm ${getPriorityClassName(
                             priority,
-                          )}`}
+                          )} ${getIssueClassName(cellIssues)}`}
                           disabled={isPending}
                           onChange={(event) =>
                             handlePriorityChange(
@@ -186,6 +291,9 @@ export function WorkPrioritiesTable({
                               event.target.value as PriorityValue,
                             )
                           }
+                          title={cellIssues
+                            .map((issue) => issue.description)
+                            .join("\n")}
                           value={priority}
                         >
                           {priorityValues.map((priorityValue) => (
