@@ -71,6 +71,12 @@ model Colonist {
   skills Skill[]
   traits Trait[]
   workPriorities WorkPriority[]
+  childhoodBackstory String?
+  adulthoodBackstory String?
+  incapableOf        String?
+  moodNotes          String?
+  gearNotes          String?
+  combatRole         CombatRole?
 
   @@index([colonyId])
   @@index([status])
@@ -141,6 +147,14 @@ enum SkillName {
   research
 }
 
+enum CombatRole {
+  none
+  ranged
+  melee
+  support
+  pacifist
+}
+
 model WorkPriority {
   id         String   @id @default(cuid())
   colonistId String
@@ -157,16 +171,24 @@ model WorkPriority {
 }
 
 enum WorkType {
-  fire
+  firefight
   patient
   doctor
-  cooking
-  construction
-  mining
-  plants
-  animals
-  crafting
-  cleaning
-  hauling
+  bedRest
+  basic
+  warden
+  handle
+  cook
+  hunt
+  construct
+  grow
+  mine
+  plantCut
+  smith
+  tailor
+  art
+  craft
+  haul
+  clean
   research
 }

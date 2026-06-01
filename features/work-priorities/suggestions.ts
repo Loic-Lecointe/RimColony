@@ -30,16 +30,22 @@ export type WorkPriorityIssue = {
 
 const workTypeSkillEntries = [
   ["doctor", "medicine"],
-  ["cooking", "cooking"],
-  ["construction", "construction"],
-  ["mining", "mining"],
-  ["plants", "plants"],
-  ["animals", "animals"],
-  ["crafting", "crafting"],
+  ["warden", "social"],
+  ["handle", "animals"],
+  ["cook", "cooking"],
+  ["hunt", "shooting"],
+  ["construct", "construction"],
+  ["grow", "plants"],
+  ["mine", "mining"],
+  ["plantCut", "plants"],
+  ["smith", "crafting"],
+  ["tailor", "crafting"],
+  ["art", "art"],
+  ["craft", "crafting"],
   ["research", "research"],
 ] as const satisfies ReadonlyArray<readonly [WorkTypeValue, SkillNameValue]>;
 
-const sensitiveWorkTypes = new Set<WorkTypeValue>(["doctor", "cooking"]);
+const sensitiveWorkTypes = new Set<WorkTypeValue>(["doctor", "cook"]);
 
 function getSkillScore(skill?: SkillForSuggestion): number {
   if (!skill) {
