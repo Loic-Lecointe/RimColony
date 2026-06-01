@@ -16,6 +16,7 @@ import {
   getIssueMap,
   type WorkPriorityIssue,
 } from "../suggestions";
+import { buildWorkPriorityGridValues } from "../grid";
 
 type WorkPriorityForTable = {
   id: string;
@@ -38,14 +39,6 @@ type ColonistForTable = {
   skills: SkillForTable[];
   workPriorities: WorkPriorityForTable[];
 };
-
-function priorityToValue(priority: number | null | undefined): PriorityValue {
-  if (!priority) {
-    return "disabled";
-  }
-
-  return String(priority) as PriorityValue;
-}
 
 function getPriorityClassName(priority: PriorityValue) {
   switch (priority) {
@@ -84,23 +77,10 @@ export function WorkPrioritiesTable({
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const initialValues = useMemo(() => {
-    const values: Record<string, PriorityValue> = {};
-
-    for (const colonist of colonists) {
-      for (const workType of workTypes) {
-        const priority = colonist.workPriorities.find(
-          (item) => item.workType === workType,
-        );
-
-        values[`${colonist.id}:${workType}`] = priorityToValue(
-          priority?.priority,
-        );
-      }
-    }
-
-    return values;
-  }, [colonists]);
+  const initialValues = useMemo(
+    () => buildWorkPriorityGridValues(colonists),
+    [colonists],
+  );
 
   const [values, setValues] = useState(initialValues);
 
@@ -110,6 +90,13 @@ export function WorkPrioritiesTable({
   );
 
   const issueMap = useMemo(() => getIssueMap(issues), [issues]);
+
+  const warningCount = issues.filter(
+    (issue) => issue.kind === "warning",
+  ).length;
+  const suggestionCount = issues.filter(
+    (issue) => issue.kind === "suggestion",
+  ).length;
 
   function handlePriorityChange(
     colonistId: string,
@@ -170,6 +157,29 @@ export function WorkPrioritiesTable({
             Les recommandations sont calculées à partir des compétences, des
             passions et des priorités actuelles.
           </p>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border p-3">
+              <p className="text-2xl font-semibold">{issues.length}</p>
+              <p className="text-muted-foreground text-sm">
+                Analyse(s) détectée(s)
+              </p>
+            </div>
+
+            <div className="border-destructive/40 bg-destructive/10 rounded-xl border p-3">
+              <p className="text-destructive text-2xl font-semibold">
+                {warningCount}
+              </p>
+              <p className="text-muted-foreground text-sm">Incohérence(s)</p>
+            </div>
+
+            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
+              <p className="text-2xl font-semibold text-emerald-500">
+                {suggestionCount}
+              </p>
+              <p className="text-muted-foreground text-sm">Suggestion(s)</p>
+            </div>
+          </div>
         </div>
 
         {issues.length > 0 ? (

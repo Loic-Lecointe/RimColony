@@ -77,6 +77,16 @@ export default async function WorkPrioritiesPage({
         </div>
       </section>
 
+      <section className="bg-card rounded-2xl border p-5 shadow-sm">
+        <h2 className="text-lg font-semibold">Comment lire ce tableau ?</h2>
+        <p className="text-muted-foreground mt-2 text-sm">
+          Les cellules entourées en rouge indiquent une incohérence probable.
+          Les cellules entourées en vert indiquent une suggestion utile. Les
+          suggestions restent non bloquantes : rien n’est appliqué sans action
+          explicite.
+        </p>
+      </section>
+
       <WorkPrioritiesTable colonyId={colony.id} colonists={colony.colonists} />
     </div>
   );
