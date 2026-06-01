@@ -70,6 +70,7 @@ model Colonist {
 
   skills Skill[]
   traits Trait[]
+  workPriorities WorkPriority[]
 
   @@index([colonyId])
   @@index([status])
@@ -137,5 +138,35 @@ enum SkillName {
   art
   medicine
   social
+  research
+}
+
+model WorkPriority {
+  id         String   @id @default(cuid())
+  colonistId String
+  workType   WorkType
+  priority   Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  colonist Colonist @relation(fields: [colonistId], references: [id], onDelete: Cascade)
+
+  @@unique([colonistId, workType])
+  @@index([colonistId])
+  @@index([workType])
+}
+
+enum WorkType {
+  fire
+  patient
+  doctor
+  cooking
+  construction
+  mining
+  plants
+  animals
+  crafting
+  cleaning
+  hauling
   research
 }
