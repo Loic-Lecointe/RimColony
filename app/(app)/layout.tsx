@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const navItems = [
   {
@@ -24,8 +25,8 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden bg-background">
-      <header className="z-20 border-b bg-background/95 backdrop-blur">
+    <div className="bg-background grid h-dvh grid-rows-[auto_1fr] overflow-hidden">
+      <header className="bg-background/95 z-20 border-b backdrop-blur">
         <div className="flex h-12 items-center justify-between px-4">
           <Link
             className="font-semibold tracking-tight"
@@ -35,20 +36,23 @@ export default async function AppLayout({
           </Link>
 
           <div className="flex items-center gap-3">
-            <p className="hidden max-w-60 truncate text-sm text-muted-foreground sm:block">
+            <ThemeToggle />
+
+            <p className="text-muted-foreground hidden max-w-60 truncate text-sm sm:block">
               {session.user.email}
             </p>
+
             <SignOutButton />
           </div>
         </div>
       </header>
 
       <div className="grid min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[220px_1fr]">
-        <aside className="hidden border-r bg-card/50 p-3 lg:block">
+        <aside className="bg-card/50 hidden border-r p-3 lg:block">
           <nav className="space-y-1">
             {navItems.map((item) => (
               <Link
-                className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="text-muted-foreground hover:bg-accent hover:text-foreground block rounded-md px-3 py-2 text-sm font-medium"
                 href={item.href as Route}
                 key={item.href}
               >
@@ -57,7 +61,7 @@ export default async function AppLayout({
             ))}
           </nav>
 
-          <div className="mt-6 rounded-xl border border-dashed p-3 text-xs text-muted-foreground">
+          <div className="text-muted-foreground mt-6 rounded-xl border border-dashed p-3 text-xs">
             Application compagnon non officielle. Aucun asset propriétaire du
             jeu n’est utilisé.
           </div>
