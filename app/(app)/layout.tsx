@@ -24,9 +24,9 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="bg-background grid h-dvh grid-rows-[auto_1fr] overflow-hidden">
-      <header className="bg-background/95 z-20 border-b backdrop-blur">
-        <div className="flex h-14 items-center justify-between px-4">
+    <div className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden bg-background">
+      <header className="z-20 border-b bg-background/95 backdrop-blur">
+        <div className="flex h-12 items-center justify-between px-4">
           <Link
             className="font-semibold tracking-tight"
             href={"/dashboard" as Route}
@@ -35,7 +35,7 @@ export default async function AppLayout({
           </Link>
 
           <div className="flex items-center gap-3">
-            <p className="text-muted-foreground hidden max-w-60 truncate text-sm sm:block">
+            <p className="hidden max-w-60 truncate text-sm text-muted-foreground sm:block">
               {session.user.email}
             </p>
             <SignOutButton />
@@ -43,12 +43,12 @@ export default async function AppLayout({
         </div>
       </header>
 
-      <div className="grid min-h-0 grid-cols-[240px_1fr] overflow-hidden">
-        <aside className="bg-card/50 hidden border-r p-3 lg:block">
+      <div className="grid min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[220px_1fr]">
+        <aside className="hidden border-r bg-card/50 p-3 lg:block">
           <nav className="space-y-1">
             {navItems.map((item) => (
               <Link
-                className="text-muted-foreground hover:bg-accent hover:text-foreground block rounded-md px-3 py-2 text-sm font-medium"
+                className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
                 href={item.href as Route}
                 key={item.href}
               >
@@ -57,14 +57,14 @@ export default async function AppLayout({
             ))}
           </nav>
 
-          <div className="text-muted-foreground mt-6 rounded-xl border border-dashed p-3 text-xs">
+          <div className="mt-6 rounded-xl border border-dashed p-3 text-xs text-muted-foreground">
             Application compagnon non officielle. Aucun asset propriétaire du
             jeu n’est utilisé.
           </div>
         </aside>
 
         <main className="min-h-0 overflow-hidden">
-          <div className="h-full overflow-auto px-4 py-4 lg:px-6">
+          <div className="h-full min-h-0 overflow-hidden p-3 lg:p-4">
             {children}
           </div>
         </main>
