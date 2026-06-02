@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 
 import { skillNames } from "./constants";
 import {
+  createColonistDetailsSchema,
   createColonistSchema,
   traitSchema,
   updateColonistSchema,
@@ -97,6 +98,30 @@ export async function createColonist(
     };
   }
 
+  const submittedSkills = skillNames.map((skillName) => ({
+    name: skillName,
+    level: formData.get(`${skillName}.level`) ?? 0,
+    passion: formData.get(`${skillName}.passion`) ?? "none",
+  }));
+
+  const submittedTraits = Array.from({ length: 6 }, (_, index) => ({
+    name: formData.get(`traits.${index}.name`),
+    description: formData.get(`traits.${index}.description`),
+  })).filter((trait) =>
+    typeof trait.name === "string" ? trait.name.trim().length > 0 : false,
+  );
+
+  const parsedDetails = createColonistDetailsSchema.safeParse({
+    skills: submittedSkills,
+    traits: submittedTraits,
+  });
+
+  if (!parsedDetails.success) {
+    return {
+      error: "Merci de vérifier les compétences et traits saisis.",
+    };
+  }
+
   const colonist = await db.colonist.create({
     data: {
       colonyId: colony.id,
@@ -114,12 +139,21 @@ export async function createColonist(
       gearNotes: parsedFields.data.gearNotes,
       personalNotes: parsedFields.data.personalNotes,
       skills: {
-        create: skillNames.map((skillName) => ({
-          name: skillName,
-          level: 0,
-          passion: "none",
+        create: parsedDetails.data.skills.map((skill) => ({
+          name: skill.name,
+          level: skill.level,
+          passion: skill.passion,
         })),
       },
+      traits:
+        parsedDetails.data.traits.length > 0
+          ? {
+              create: parsedDetails.data.traits.map((trait) => ({
+                name: trait.name,
+                description: trait.description,
+              })),
+            }
+          : undefined,
     },
   });
 

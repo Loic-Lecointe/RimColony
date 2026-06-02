@@ -63,3 +63,8 @@ export const traitSchema = z.object({
     .max(60, "Le nom du trait ne peut pas dépasser 60 caractères."),
   description: optionalString(300),
 });
+
+export const createColonistDetailsSchema = z.object({
+  skills: z.array(skillInputSchema),
+  traits: z.array(traitSchema).max(8, "Maximum 8 traits à la création."),
+});

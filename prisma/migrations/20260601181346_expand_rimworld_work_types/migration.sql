@@ -1,16 +1,29 @@
 /*
-  Warnings:
-
-  - The values [fire,cooking,construction,mining,plants,animals,crafting,cleaning,hauling] on the enum `WorkType` will be removed. If these variants are still used in the database, this will fail.
-
+  Expands RimWorld work types and adds advanced colonist profile fields.
+  Existing local data using the old work type enum is migrated to the closest
+  new value so this migration does not require a database reset.
 */
+
 -- CreateEnum
 CREATE TYPE "CombatRole" AS ENUM ('none', 'ranged', 'melee', 'support', 'pacifist');
 
--- AlterEnum
+-- AlterEnum with value mapping
 BEGIN;
 CREATE TYPE "WorkType_new" AS ENUM ('firefight', 'patient', 'doctor', 'bedRest', 'basic', 'warden', 'handle', 'cook', 'hunt', 'construct', 'grow', 'mine', 'plantCut', 'smith', 'tailor', 'art', 'craft', 'haul', 'clean', 'research');
-ALTER TABLE "WorkPriority" ALTER COLUMN "workType" TYPE "WorkType_new" USING ("workType"::text::"WorkType_new");
+ALTER TABLE "WorkPriority" ALTER COLUMN "workType" TYPE "WorkType_new" USING (
+  CASE "workType"::text
+    WHEN 'fire' THEN 'firefight'
+    WHEN 'cooking' THEN 'cook'
+    WHEN 'construction' THEN 'construct'
+    WHEN 'mining' THEN 'mine'
+    WHEN 'plants' THEN 'grow'
+    WHEN 'animals' THEN 'handle'
+    WHEN 'crafting' THEN 'craft'
+    WHEN 'cleaning' THEN 'clean'
+    WHEN 'hauling' THEN 'haul'
+    ELSE "workType"::text
+  END
+)::"WorkType_new";
 ALTER TYPE "WorkType" RENAME TO "WorkType_old";
 ALTER TYPE "WorkType_new" RENAME TO "WorkType";
 DROP TYPE "public"."WorkType_old";
