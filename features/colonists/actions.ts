@@ -105,7 +105,13 @@ export async function createColonist(
       biologicalAge: parsedFields.data.biologicalAge,
       role: parsedFields.data.role,
       status: parsedFields.data.status,
+      combatRole: parsedFields.data.combatRole,
+      childhoodBackstory: parsedFields.data.childhoodBackstory,
+      adulthoodBackstory: parsedFields.data.adulthoodBackstory,
+      incapableOf: parsedFields.data.incapableOf,
       healthNotes: parsedFields.data.healthNotes,
+      moodNotes: parsedFields.data.moodNotes,
+      gearNotes: parsedFields.data.gearNotes,
       personalNotes: parsedFields.data.personalNotes,
       skills: {
         create: skillNames.map((skillName) => ({
@@ -166,7 +172,13 @@ export async function updateColonist(
       biologicalAge: parsedFields.data.biologicalAge ?? null,
       role: parsedFields.data.role ?? null,
       status: parsedFields.data.status,
+      combatRole: parsedFields.data.combatRole ?? null,
+      childhoodBackstory: parsedFields.data.childhoodBackstory ?? null,
+      adulthoodBackstory: parsedFields.data.adulthoodBackstory ?? null,
+      incapableOf: parsedFields.data.incapableOf ?? null,
       healthNotes: parsedFields.data.healthNotes ?? null,
+      moodNotes: parsedFields.data.moodNotes ?? null,
+      gearNotes: parsedFields.data.gearNotes ?? null,
       personalNotes: parsedFields.data.personalNotes ?? null,
     },
   });
