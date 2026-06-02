@@ -6,10 +6,12 @@ import { auth } from "@/auth";
 import {
   colonistRoleLabels,
   colonistStatusLabels,
+  combatRoleLabels,
   passionLevelLabels,
   skillLabels,
   type ColonistRoleValue,
   type ColonistStatusValue,
+  type CombatRoleValue,
   type PassionLevelValue,
   type SkillNameValue,
 } from "@/features/colonists/constants";
@@ -77,7 +79,7 @@ export default async function ColonistPage({ params }: ColonistPageProps) {
         </Link>
       </div>
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-4">
         <div className="bg-card rounded-2xl border p-5 shadow-sm">
           <p className="text-muted-foreground text-sm">Rôle</p>
           <p className="mt-2 text-xl font-semibold">
@@ -98,6 +100,45 @@ export default async function ColonistPage({ params }: ColonistPageProps) {
           <p className="text-muted-foreground text-sm">Âge biologique</p>
           <p className="mt-2 text-xl font-semibold">
             {colonist.biologicalAge ?? "Non renseigné"}
+          </p>
+        </div>
+
+        <div className="bg-card rounded-2xl border p-5 shadow-sm">
+          <p className="text-muted-foreground text-sm">Combat</p>
+          <p className="mt-2 text-xl font-semibold">
+            {colonist.combatRole
+              ? combatRoleLabels[colonist.combatRole as CombatRoleValue]
+              : "Non défini"}
+          </p>
+        </div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="bg-card rounded-2xl border p-6 shadow-sm">
+          <h2 className="text-xl font-semibold">Backstory enfance</h2>
+          <p className="text-muted-foreground mt-3 text-sm">
+            {colonist.childhoodBackstory ?? "Non renseignée."}
+          </p>
+        </div>
+
+        <div className="bg-card rounded-2xl border p-6 shadow-sm">
+          <h2 className="text-xl font-semibold">Backstory adulte</h2>
+          <p className="text-muted-foreground mt-3 text-sm">
+            {colonist.adulthoodBackstory ?? "Non renseignée."}
+          </p>
+        </div>
+
+        <div className="bg-card rounded-2xl border p-6 shadow-sm">
+          <h2 className="text-xl font-semibold">Incapable de</h2>
+          <p className="text-muted-foreground mt-3 text-sm">
+            {colonist.incapableOf ?? "Aucune incapacité renseignée."}
+          </p>
+        </div>
+
+        <div className="bg-card rounded-2xl border p-6 shadow-sm">
+          <h2 className="text-xl font-semibold">Équipement</h2>
+          <p className="text-muted-foreground mt-3 text-sm">
+            {colonist.gearNotes ?? "Aucune note d’équipement."}
           </p>
         </div>
       </section>
@@ -145,11 +186,18 @@ export default async function ColonistPage({ params }: ColonistPageProps) {
         )}
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid gap-4 md:grid-cols-3">
         <div className="bg-card rounded-2xl border p-6 shadow-sm">
           <h2 className="text-xl font-semibold">Notes de santé</h2>
           <p className="text-muted-foreground mt-3 text-sm">
             {colonist.healthNotes ?? "Aucune note de santé."}
+          </p>
+        </div>
+
+        <div className="bg-card rounded-2xl border p-6 shadow-sm">
+          <h2 className="text-xl font-semibold">Notes d’humeur</h2>
+          <p className="text-muted-foreground mt-3 text-sm">
+            {colonist.moodNotes ?? "Aucune note d’humeur."}
           </p>
         </div>
 

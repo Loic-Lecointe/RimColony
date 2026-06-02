@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -14,13 +14,24 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Nom de ton app",
-    template: "%s | Nom de ton app",
+    default: "RimColony Manager",
+    template: "%s | RimColony Manager",
   },
-  description: "Description courte de ton application.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  ),
+  description:
+    "Application compagnon non officielle pour planifier et suivre une colonie.",
+  applicationName: "RimColony Manager",
+  appleWebApp: {
+    capable: true,
+    title: "RimColony",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#020617",
 };
 
 export default function RootLayout({

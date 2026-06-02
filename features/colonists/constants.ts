@@ -81,3 +81,21 @@ export const passionLevelLabels: Record<PassionLevelValue, string> = {
   minor: "Faible",
   major: "Forte",
 };
+
+export const combatRoles = [
+  "none",
+  "ranged",
+  "melee",
+  "support",
+  "pacifist",
+] as const;
+
+export type CombatRoleValue = (typeof combatRoles)[number];
+
+export const combatRoleLabels: Record<CombatRoleValue, string> = {
+  none: "Aucun",
+  ranged: "Combat à distance",
+  melee: "Combat rapproché",
+  support: "Support",
+  pacifist: "Pacifiste",
+};

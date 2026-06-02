@@ -48,6 +48,22 @@ export async function createColony(
     redirect("/login" as Route);
   }
 
+  const user = await db.user.findUnique({
+    where: {
+      id: session.user.id,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!user) {
+    return {
+      error:
+        "Ta session n’est plus synchronisée avec la base de données. Déconnecte-toi puis reconnecte-toi.",
+    };
+  }
+
   const parsedFields = createColonySchema.safeParse(
     Object.fromEntries(formData),
   );
@@ -66,7 +82,7 @@ export async function createColony(
 
   const colony = await db.colony.create({
     data: {
-      userId: session.user.id,
+      userId: user.id,
       slug,
       name: parsedFields.data.name,
       biome: parsedFields.data.biome,

@@ -82,14 +82,14 @@ describe("work priority suggestions", () => {
         },
       ],
       {
-        "colonist-1:plants": "1",
+        "colonist-1:grow": "1",
       } satisfies Record<string, PriorityValue>,
     );
 
     expect(
       issues.some(
         (issue) =>
-          issue.colonistId === "colonist-1" && issue.workType === "plants",
+          issue.colonistId === "colonist-1" && issue.workType === "grow",
       ),
     ).toBe(false);
   });

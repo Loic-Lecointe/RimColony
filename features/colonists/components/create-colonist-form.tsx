@@ -10,6 +10,8 @@ import {
   colonistRoles,
   colonistStatusLabels,
   colonistStatuses,
+  combatRoleLabels,
+  combatRoles,
 } from "../constants";
 
 function FieldError({ message }: { message?: string }) {
@@ -119,12 +121,72 @@ export function CreateColonistForm({ colonyId }: { colonyId: string }) {
           <FieldError message={state.fieldErrors?.status?.[0]} />
         </div>
 
+        <div className="space-y-2">
+          <label className="text-sm font-medium" htmlFor="combatRole">
+            Rôle de combat
+          </label>
+          <select
+            className="bg-background w-full rounded-md border px-3 py-2 text-sm"
+            defaultValue=""
+            id="combatRole"
+            name="combatRole"
+          >
+            <option value="">Non défini</option>
+            {combatRoles.map((combatRole) => (
+              <option key={combatRole} value={combatRole}>
+                {combatRoleLabels[combatRole]}
+              </option>
+            ))}
+          </select>
+          <FieldError message={state.fieldErrors?.combatRole?.[0]} />
+        </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-sm font-medium" htmlFor="childhoodBackstory">
+            Backstory enfance
+          </label>
+          <textarea
+            className="bg-background min-h-20 w-full rounded-md border px-3 py-2 text-sm"
+            id="childhoodBackstory"
+            name="childhoodBackstory"
+            placeholder="Origine, passé ou contexte d’enfance..."
+          />
+          <FieldError message={state.fieldErrors?.childhoodBackstory?.[0]} />
+        </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-sm font-medium" htmlFor="adulthoodBackstory">
+            Backstory adulte
+          </label>
+          <textarea
+            className="bg-background min-h-20 w-full rounded-md border px-3 py-2 text-sm"
+            id="adulthoodBackstory"
+            name="adulthoodBackstory"
+            placeholder="Métier, passé adulte, spécialisation..."
+          />
+          <FieldError message={state.fieldErrors?.adulthoodBackstory?.[0]} />
+        </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-sm font-medium" htmlFor="incapableOf">
+            Incapable de
+          </label>
+          <input
+            className="bg-background w-full rounded-md border px-3 py-2 text-sm"
+            id="incapableOf"
+            name="incapableOf"
+            placeholder="Ex : Violence, social, nettoyage..."
+            type="text"
+          />
+          <FieldError message={state.fieldErrors?.incapableOf?.[0]} />
+        </div>
+
         <div className="space-y-2 md:col-span-2">
           <label className="text-sm font-medium" htmlFor="healthNotes">
             Notes de santé
           </label>
           <textarea
-            className="bg-background min-h-24 w-full rounded-md border px-3 py-2 text-sm"
+            className="bg-background min-h-20 w-full rounded-md border px-3 py-2 text-sm"
             id="healthNotes"
             name="healthNotes"
             placeholder="Blessures, précautions, opérations..."
@@ -133,11 +195,37 @@ export function CreateColonistForm({ colonyId }: { colonyId: string }) {
         </div>
 
         <div className="space-y-2 md:col-span-2">
+          <label className="text-sm font-medium" htmlFor="moodNotes">
+            Notes d’humeur
+          </label>
+          <textarea
+            className="bg-background min-h-20 w-full rounded-md border px-3 py-2 text-sm"
+            id="moodNotes"
+            name="moodNotes"
+            placeholder="Risques mentaux, humeur, besoins sensibles..."
+          />
+          <FieldError message={state.fieldErrors?.moodNotes?.[0]} />
+        </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-sm font-medium" htmlFor="gearNotes">
+            Équipement
+          </label>
+          <textarea
+            className="bg-background min-h-20 w-full rounded-md border px-3 py-2 text-sm"
+            id="gearNotes"
+            name="gearNotes"
+            placeholder="Arme, armure, rôle défensif, équipement important..."
+          />
+          <FieldError message={state.fieldErrors?.gearNotes?.[0]} />
+        </div>
+
+        <div className="space-y-2 md:col-span-2">
           <label className="text-sm font-medium" htmlFor="personalNotes">
             Notes personnelles
           </label>
           <textarea
-            className="bg-background min-h-24 w-full rounded-md border px-3 py-2 text-sm"
+            className="bg-background min-h-20 w-full rounded-md border px-3 py-2 text-sm"
             id="personalNotes"
             name="personalNotes"
             placeholder="Historique, rôle dans la colonie, conseils..."

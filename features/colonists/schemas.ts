@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   colonistRoles,
   colonistStatuses,
+  combatRoles,
   passionLevels,
   skillNames,
 } from "./constants";
@@ -29,7 +30,16 @@ export const createColonistSchema = z.object({
   biologicalAge: optionalInt,
   role: z.preprocess(emptyStringToUndefined, z.enum(colonistRoles).optional()),
   status: z.enum(colonistStatuses).default("alive"),
+  combatRole: z.preprocess(
+    emptyStringToUndefined,
+    z.enum(combatRoles).optional(),
+  ),
+  childhoodBackstory: optionalString(500),
+  adulthoodBackstory: optionalString(500),
+  incapableOf: optionalString(500),
   healthNotes: optionalString(1000),
+  moodNotes: optionalString(1000),
+  gearNotes: optionalString(1000),
   personalNotes: optionalString(1000),
 });
 
