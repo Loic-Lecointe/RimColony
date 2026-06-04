@@ -16,6 +16,11 @@ import {
   type ColonyStatusValue,
 } from "@/features/colonies/constants";
 import { getUserColonies } from "@/features/colonies/queries";
+import { DatabaseUnavailable } from "@/components/common/database-unavailable";
+import {
+  getDatabaseErrorMessage,
+  isDatabaseConnectionError,
+} from "@/lib/database-errors";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -24,27 +29,42 @@ export default async function DashboardPage() {
     redirect("/login" as Route);
   }
 
-  const colonies = await getUserColonies(session.user.id);
+  let colonies;
+
+  try {
+    colonies = await getUserColonies(session.user.id);
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      return (
+        <DatabaseUnavailable
+          message={getDatabaseErrorMessage()}
+          title="Impossible de charger le dashboard"
+        />
+      );
+    }
+
+    throw error;
+  }
 
   return (
     <AppScreen>
       <AppScreenHeader>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <p className="text-sm font-medium text-muted-foreground">
+            <p className="text-muted-foreground text-sm font-medium">
               Tableau de bord
             </p>
             <h1 className="text-2xl font-semibold tracking-tight">
               Mes colonies
             </h1>
-            <p className="max-w-2xl text-sm text-muted-foreground">
+            <p className="text-muted-foreground max-w-2xl text-sm">
               Retrouve tes runs, suis leur progression et prépare les prochaines
               décisions.
             </p>
           </div>
 
           <Link
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+            className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium"
             href={"/colonies/new" as Route}
           >
             Nouvelle colonie
@@ -56,7 +76,7 @@ export default async function DashboardPage() {
         <AppPanel className="flex h-full flex-col">
           <AppPanelHeader>
             <h2 className="font-semibold">Colonies</h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               {colonies.length} colonie(s) suivie(s)
             </p>
           </AppPanelHeader>
@@ -73,23 +93,23 @@ export default async function DashboardPage() {
                         <h3 className="truncate text-lg font-semibold">
                           {colony.name}
                         </h3>
-                        <p className="truncate text-sm text-muted-foreground">
+                        <p className="text-muted-foreground truncate text-sm">
                           {colony.biome ?? "Biome non renseigné"} ·{" "}
                           {colony.difficulty ?? "Difficulté non renseignée"}
                         </p>
                       </div>
 
-                      <span className="rounded-full border px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                      <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs font-medium">
                         {colonyStatusLabels[colony.status as ColonyStatusValue]}
                       </span>
                     </div>
 
-                    <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">
+                    <p className="text-muted-foreground line-clamp-2 min-h-10 text-sm">
                       {colony.mainGoal ?? "Aucun objectif principal défini."}
                     </p>
 
                     <div className="flex items-center justify-between gap-3 pt-1">
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-muted-foreground text-xs">
                         Jour {colony.currentDay ?? "?"} · Année{" "}
                         {colony.currentYear ?? "?"}
                       </p>
@@ -110,11 +130,11 @@ export default async function DashboardPage() {
                   <h2 className="text-xl font-semibold">
                     Aucune colonie pour l’instant
                   </h2>
-                  <p className="mt-2 text-muted-foreground">
+                  <p className="text-muted-foreground mt-2">
                     Crée ta première colonie pour commencer le suivi d’une run.
                   </p>
                   <Link
-                    className="mt-5 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                    className="bg-primary text-primary-foreground mt-5 inline-flex rounded-md px-4 py-2 text-sm font-medium"
                     href={"/colonies/new" as Route}
                   >
                     Créer une colonie

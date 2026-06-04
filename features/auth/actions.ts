@@ -5,12 +5,20 @@ import { AuthError } from "next-auth";
 
 import { signIn } from "@/auth";
 import { db } from "@/lib/db";
+import {
+  getDatabaseActionError,
+  isDatabaseConnectionError,
+} from "@/lib/database-errors";
 
 import { loginSchema, registerSchema } from "./schemas";
 
 export type AuthFormState = {
   error?: string;
 };
+
+function isInvalidCredentialsError(error: unknown) {
+  return error instanceof AuthError && error.type === "CredentialsSignin";
+}
 
 export async function loginUser(
   _previousState: AuthFormState,
@@ -31,7 +39,11 @@ export async function loginUser(
       redirectTo: "/dashboard",
     });
   } catch (error) {
-    if (error instanceof AuthError) {
+    if (isDatabaseConnectionError(error)) {
+      return getDatabaseActionError();
+    }
+
+    if (isInvalidCredentialsError(error) || error instanceof AuthError) {
       return {
         error: "Email ou mot de passe incorrect.",
       };
@@ -55,27 +67,38 @@ export async function registerUser(
     };
   }
 
-  const existingUser = await db.user.findUnique({
-    where: {
-      email: parsedFields.data.email,
-    },
-  });
+  try {
+    const existingUser = await db.user.findUnique({
+      where: {
+        email: parsedFields.data.email,
+      },
+      select: {
+        id: true,
+      },
+    });
 
-  if (existingUser) {
-    return {
-      error: "Un compte existe déjà avec cette adresse email.",
-    };
+    if (existingUser) {
+      return {
+        error: "Un compte existe déjà avec cette adresse email.",
+      };
+    }
+
+    const passwordHash = await hash(parsedFields.data.password, 12);
+
+    await db.user.create({
+      data: {
+        name: parsedFields.data.name,
+        email: parsedFields.data.email,
+        passwordHash,
+      },
+    });
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      return getDatabaseActionError();
+    }
+
+    throw error;
   }
-
-  const passwordHash = await hash(parsedFields.data.password, 12);
-
-  await db.user.create({
-    data: {
-      name: parsedFields.data.name,
-      email: parsedFields.data.email,
-      passwordHash,
-    },
-  });
 
   try {
     await signIn("credentials", {
@@ -84,6 +107,10 @@ export async function registerUser(
       redirectTo: "/dashboard",
     });
   } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      return getDatabaseActionError();
+    }
+
     if (error instanceof AuthError) {
       return {
         error: "Le compte a été créé, mais la connexion automatique a échoué.",

@@ -13,20 +13,27 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="text-3xl font-semibold">Une erreur est survenue</h1>
+    <main className="bg-background flex h-dvh items-center justify-center px-6">
+      <section className="bg-card max-w-md rounded-2xl border p-6 text-center shadow-sm">
+        <p className="text-muted-foreground text-sm font-medium">
+          Erreur application
+        </p>
 
-      <p className="text-muted-foreground">
-        Désolé, quelque chose s’est mal passé. Tu peux réessayer.
-      </p>
+        <h1 className="mt-2 text-2xl font-semibold">Une erreur est survenue</h1>
 
-      <button
-        className="hover:bg-accent hover:text-accent-foreground rounded-md border px-4 py-2 text-sm font-medium transition-colors"
-        onClick={() => reset()}
-        type="button"
-      >
-        Réessayer
-      </button>
+        <p className="text-muted-foreground mt-3 text-sm">
+          L’application a rencontré un problème inattendu. Tu peux réessayer ou
+          revenir plus tard.
+        </p>
+
+        <button
+          className="bg-primary text-primary-foreground mt-5 rounded-md px-4 py-2 text-sm font-medium"
+          onClick={() => reset()}
+          type="button"
+        >
+          Réessayer
+        </button>
+      </section>
     </main>
   );
 }

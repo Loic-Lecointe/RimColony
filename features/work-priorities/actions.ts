@@ -6,6 +6,10 @@ import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import {
+  getDatabaseMutationError,
+  isDatabaseConnectionError,
+} from "@/lib/database-errors";
 
 import { updateWorkPrioritySchema } from "./schemas";
 
@@ -45,39 +49,50 @@ export async function updateWorkPriority(
     };
   }
 
-  const colonist = await db.colonist.findFirst({
-    where: {
-      id: parsedInput.data.colonistId,
-      colonyId,
-      colony: {
-        userId: session.user.id,
+  try {
+    const colonist = await db.colonist.findFirst({
+      where: {
+        id: parsedInput.data.colonistId,
+        colonyId,
+        colony: {
+          userId: session.user.id,
+        },
       },
-    },
-  });
+      select: {
+        id: true,
+      },
+    });
 
-  if (!colonist) {
-    notFound();
-  }
+    if (!colonist) {
+      notFound();
+    }
 
-  await db.workPriority.upsert({
-    where: {
-      colonistId_workType: {
+    await db.workPriority.upsert({
+      where: {
+        colonistId_workType: {
+          colonistId: colonist.id,
+          workType: parsedInput.data.workType,
+        },
+      },
+      update: {
+        priority: toPriorityNumber(parsedInput.data.priority),
+      },
+      create: {
         colonistId: colonist.id,
         workType: parsedInput.data.workType,
+        priority: toPriorityNumber(parsedInput.data.priority),
       },
-    },
-    update: {
-      priority: toPriorityNumber(parsedInput.data.priority),
-    },
-    create: {
-      colonistId: colonist.id,
-      workType: parsedInput.data.workType,
-      priority: toPriorityNumber(parsedInput.data.priority),
-    },
-  });
+    });
 
-  revalidatePath(`/colonies/${colonyId}`);
-  revalidatePath(`/colonies/${colonyId}/work-priorities`);
+    revalidatePath(`/colonies/${colonyId}`);
+    revalidatePath(`/colonies/${colonyId}/work-priorities`);
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      return getDatabaseMutationError();
+    }
+
+    throw error;
+  }
 
   return {
     success: true,

@@ -6,6 +6,11 @@ import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import {
+  getDatabaseActionError,
+  throwDatabaseUnavailableError,
+  isDatabaseConnectionError,
+} from "@/lib/database-errors";
 import { slugify } from "@/lib/slug";
 
 import { createColonySchema, updateColonySchema } from "./schemas";
@@ -48,22 +53,6 @@ export async function createColony(
     redirect("/login" as Route);
   }
 
-  const user = await db.user.findUnique({
-    where: {
-      id: session.user.id,
-    },
-    select: {
-      id: true,
-    },
-  });
-
-  if (!user) {
-    return {
-      error:
-        "Ta session n’est plus synchronisée avec la base de données. Déconnecte-toi puis reconnecte-toi.",
-    };
-  }
-
   const parsedFields = createColonySchema.safeParse(
     Object.fromEntries(formData),
   );
@@ -75,29 +64,57 @@ export async function createColony(
     };
   }
 
-  const slug = await createUniqueColonySlug(
-    session.user.id,
-    parsedFields.data.name,
-  );
+  let colonyId: string;
 
-  const colony = await db.colony.create({
-    data: {
-      userId: user.id,
-      slug,
-      name: parsedFields.data.name,
-      biome: parsedFields.data.biome,
-      storyteller: parsedFields.data.storyteller,
-      difficulty: parsedFields.data.difficulty,
-      currentDay: parsedFields.data.currentDay,
-      currentYear: parsedFields.data.currentYear,
-      mainGoal: parsedFields.data.mainGoal,
-      description: parsedFields.data.description,
-    },
-  });
+  try {
+    const user = await db.user.findUnique({
+      where: {
+        id: session.user.id,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (!user) {
+      return {
+        error:
+          "Ta session n’est plus synchronisée avec la base de données. Déconnecte-toi puis reconnecte-toi.",
+      };
+    }
+
+    const slug = await createUniqueColonySlug(user.id, parsedFields.data.name);
+
+    const colony = await db.colony.create({
+      data: {
+        userId: user.id,
+        slug,
+        name: parsedFields.data.name,
+        biome: parsedFields.data.biome,
+        storyteller: parsedFields.data.storyteller,
+        difficulty: parsedFields.data.difficulty,
+        currentDay: parsedFields.data.currentDay,
+        currentYear: parsedFields.data.currentYear,
+        mainGoal: parsedFields.data.mainGoal,
+        description: parsedFields.data.description,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    colonyId = colony.id;
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      return getDatabaseActionError();
+    }
+
+    throw error;
+  }
 
   revalidatePath("/dashboard");
 
-  redirect(`/colonies/${colony.id}` as Route);
+  redirect(`/colonies/${colonyId}` as Route);
 }
 
 export async function updateColony(
@@ -122,43 +139,51 @@ export async function updateColony(
     };
   }
 
-  const colony = await db.colony.findFirst({
-    where: {
-      id: colonyId,
-      userId: session.user.id,
-    },
-  });
+  try {
+    const colony = await db.colony.findFirst({
+      where: {
+        id: colonyId,
+        userId: session.user.id,
+      },
+    });
 
-  if (!colony) {
-    return {
-      error: "Colonie introuvable ou accès refusé.",
-    };
+    if (!colony) {
+      return {
+        error: "Colonie introuvable ou accès refusé.",
+      };
+    }
+
+    await db.colony.update({
+      where: {
+        id: colony.id,
+      },
+      data: {
+        name: parsedFields.data.name,
+        biome: parsedFields.data.biome,
+        storyteller: parsedFields.data.storyteller,
+        difficulty: parsedFields.data.difficulty,
+        currentDay: parsedFields.data.currentDay,
+        currentYear: parsedFields.data.currentYear,
+        status: parsedFields.data.status,
+        mainGoal: parsedFields.data.mainGoal,
+        description: parsedFields.data.description,
+        archivedAt:
+          parsedFields.data.status === "archived"
+            ? (colony.archivedAt ?? new Date())
+            : null,
+      },
+    });
+
+    revalidatePath("/dashboard");
+    revalidatePath(`/colonies/${colony.id}`);
+    revalidatePath(`/colonies/${colony.id}/settings`);
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      return getDatabaseActionError();
+    }
+
+    throw error;
   }
-
-  await db.colony.update({
-    where: {
-      id: colony.id,
-    },
-    data: {
-      name: parsedFields.data.name,
-      biome: parsedFields.data.biome,
-      storyteller: parsedFields.data.storyteller,
-      difficulty: parsedFields.data.difficulty,
-      currentDay: parsedFields.data.currentDay,
-      currentYear: parsedFields.data.currentYear,
-      status: parsedFields.data.status,
-      mainGoal: parsedFields.data.mainGoal,
-      description: parsedFields.data.description,
-      archivedAt:
-        parsedFields.data.status === "archived"
-          ? (colony.archivedAt ?? new Date())
-          : null,
-    },
-  });
-
-  revalidatePath("/dashboard");
-  revalidatePath(`/colonies/${colony.id}`);
-  revalidatePath(`/colonies/${colony.id}/settings`);
 
   return {
     success: "La colonie a été mise à jour.",
@@ -172,23 +197,27 @@ export async function archiveColony(colonyId: string): Promise<void> {
     redirect("/login" as Route);
   }
 
-  const result = await db.colony.updateMany({
-    where: {
-      id: colonyId,
-      userId: session.user.id,
-    },
-    data: {
-      status: "archived",
-      archivedAt: new Date(),
-    },
-  });
+  try {
+    const result = await db.colony.updateMany({
+      where: {
+        id: colonyId,
+        userId: session.user.id,
+      },
+      data: {
+        status: "archived",
+        archivedAt: new Date(),
+      },
+    });
 
-  if (result.count === 0) {
-    notFound();
+    if (result.count === 0) {
+      notFound();
+    }
+
+    revalidatePath("/dashboard");
+    revalidatePath(`/colonies/${colonyId}`);
+  } catch (error) {
+    throwDatabaseUnavailableError(error);
   }
-
-  revalidatePath("/dashboard");
-  revalidatePath(`/colonies/${colonyId}`);
 
   redirect("/dashboard" as Route);
 }
