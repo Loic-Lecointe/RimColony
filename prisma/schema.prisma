@@ -39,6 +39,7 @@ model Colony {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   colonists Colonist[]
+  resources Resource[]
 
   @@unique([userId, slug])
   @@index([userId])
@@ -191,4 +192,34 @@ enum WorkType {
   haul
   clean
   research
+}
+
+model Resource {
+  id                String           @id @default(cuid())
+  colonyId          String
+  name              String
+  category          ResourceCategory @default(other)
+  quantity          Int              @default(0)
+  criticalThreshold Int              @default(0)
+  unit              String?
+  notes             String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  colony Colony @relation(fields: [colonyId], references: [id], onDelete: Cascade)
+
+  @@index([colonyId])
+  @@index([category])
+}
+
+enum ResourceCategory {
+  food
+  medicine
+  material
+  component
+  weapon
+  apparel
+  power
+  animal
+  other
 }
