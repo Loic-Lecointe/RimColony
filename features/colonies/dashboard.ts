@@ -4,6 +4,7 @@ import {
   type ColonistRoleValue,
   type SkillNameValue,
 } from "@/features/colonists/constants";
+import { getResourceStatus } from "@/features/resources/constants";
 import { buildWorkPriorityGridValues } from "@/features/work-priorities/grid";
 import { analyzeWorkPriorityGrid } from "@/features/work-priorities/suggestions";
 
@@ -13,19 +14,52 @@ type SkillForDashboard = {
   passion: string;
 };
 
+type WorkPriorityForDashboard = {
+  workType: string;
+  priority: number | null;
+};
+
 type ColonistForDashboard = {
   id: string;
   name: string;
   role: string | null;
   status: string;
   skills: SkillForDashboard[];
-  workPriorities: {
-    workType: string;
-    priority: number | null;
-  }[];
+  workPriorities: WorkPriorityForDashboard[];
 };
 
-export function getColonyDashboardStats(colonists: ColonistForDashboard[]) {
+type ResourceForDashboard = {
+  id: string;
+  name: string;
+  category: string;
+  quantity: number;
+  criticalThreshold: number;
+  unit: string | null;
+  notes: string | null;
+};
+
+type ResearchItemForDashboard = {
+  id: string;
+  name: string;
+  category: string;
+  status: string;
+  priority: number;
+  progress: number;
+  assignedColonist: {
+    id: string;
+    name: string;
+  } | null;
+};
+
+export function getColonyDashboardStats({
+  colonists,
+  resources,
+  researchItems,
+}: {
+  colonists: ColonistForDashboard[];
+  resources: ResourceForDashboard[];
+  researchItems: ResearchItemForDashboard[];
+}) {
   const activeColonists = colonists.filter(
     (colonist) => colonist.status === "alive",
   );
@@ -50,6 +84,40 @@ export function getColonyDashboardStats(colonists: ColonistForDashboard[]) {
   const warnings = priorityIssues.filter((issue) => issue.kind === "warning");
   const suggestions = priorityIssues.filter(
     (issue) => issue.kind === "suggestion",
+  );
+
+  const resourcesWithStatus = resources.map((resource) => ({
+    ...resource,
+    status: getResourceStatus({
+      quantity: resource.quantity,
+      criticalThreshold: resource.criticalThreshold,
+    }),
+  }));
+
+  const criticalResources = resourcesWithStatus.filter(
+    (resource) => resource.status === "critical",
+  );
+
+  const warningResources = resourcesWithStatus.filter(
+    (resource) => resource.status === "warning",
+  );
+
+  const activeResearchItems = researchItems
+    .filter((item) => item.status === "planned" || item.status === "inProgress")
+    .sort((a, b) => {
+      if (a.status !== b.status) {
+        return a.status === "inProgress" ? -1 : 1;
+      }
+
+      return a.priority - b.priority;
+    });
+
+  const inProgressResearchItems = researchItems.filter(
+    (item) => item.status === "inProgress",
+  );
+
+  const completedResearchItems = researchItems.filter(
+    (item) => item.status === "completed",
   );
 
   const topSkillProfiles = activeColonists
@@ -99,5 +167,13 @@ export function getColonyDashboardStats(colonists: ColonistForDashboard[]) {
     suggestions,
     topSkillProfiles,
     roleDistribution: formattedRoleDistribution,
+    totalResources: resources.length,
+    resourcesWithStatus,
+    criticalResources,
+    warningResources,
+    totalResearchItems: researchItems.length,
+    activeResearchItems,
+    inProgressResearchItems,
+    completedResearchItems,
   };
 }
