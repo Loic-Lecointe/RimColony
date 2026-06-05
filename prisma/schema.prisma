@@ -40,6 +40,7 @@ model Colony {
 
   colonists Colonist[]
   resources Resource[]
+  researchItems ResearchItem[]
 
   @@unique([userId, slug])
   @@index([userId])
@@ -78,6 +79,7 @@ model Colonist {
   moodNotes          String?
   gearNotes          String?
   combatRole         CombatRole?
+  assignedResearchItems ResearchItem[] @relation("ResearchAssignment")
 
   @@index([colonyId])
   @@index([status])
@@ -221,5 +223,48 @@ enum ResourceCategory {
   apparel
   power
   animal
+  other
+}
+
+model ResearchItem {
+  id                 String           @id @default(cuid())
+  colonyId           String
+  assignedColonistId String?
+  name               String
+  category           ResearchCategory @default(other)
+  status             ResearchStatus   @default(planned)
+  priority           Int              @default(3)
+  progress           Int              @default(0)
+  notes              String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  completedAt        DateTime?
+
+  colony Colony @relation(fields: [colonyId], references: [id], onDelete: Cascade)
+
+  assignedColonist Colonist? @relation("ResearchAssignment", fields: [assignedColonistId], references: [id], onDelete: SetNull)
+
+  @@index([colonyId])
+  @@index([assignedColonistId])
+  @@index([status])
+  @@index([priority])
+}
+
+enum ResearchStatus {
+  planned
+  inProgress
+  completed
+  paused
+  skipped
+}
+
+enum ResearchCategory {
+  production
+  defense
+  medicine
+  power
+  comfort
+  travel
+  ship
   other
 }

@@ -22,6 +22,18 @@ import {
   isDatabaseConnectionError,
 } from "@/lib/database-errors";
 
+type DashboardColony = {
+  id: string;
+  name: string;
+  biome: string | null;
+  difficulty: string | null;
+  status: string;
+  mainGoal: string | null;
+  currentDay: number | null;
+  currentYear: number | null;
+};
+
+
 export default async function DashboardPage() {
   const session = await auth();
 
@@ -29,7 +41,7 @@ export default async function DashboardPage() {
     redirect("/login" as Route);
   }
 
-  let colonies;
+  let colonies: DashboardColony[];
 
   try {
     colonies = await getUserColonies(session.user.id);

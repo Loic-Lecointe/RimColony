@@ -17,6 +17,23 @@ import {
   isDatabaseConnectionError,
 } from "@/lib/database-errors";
 
+type ResourceForPage = {
+  id: string;
+  name: string;
+  category: string;
+  quantity: number;
+  criticalThreshold: number;
+  unit: string | null;
+  notes: string | null;
+};
+
+type ColonyWithResourcesForPage = {
+  id: string;
+  name: string;
+  resources: ResourceForPage[];
+};
+
+
 type ResourcesPageProps = {
   params: Promise<{
     colonyId: string;
@@ -43,7 +60,7 @@ export default async function ResourcesPage({ params }: ResourcesPageProps) {
 
   const { colonyId } = await params;
 
-  let colony;
+  let colony: ColonyWithResourcesForPage | null;
 
   try {
     colony = await getUserColonyWithResources(session.user.id, colonyId);
