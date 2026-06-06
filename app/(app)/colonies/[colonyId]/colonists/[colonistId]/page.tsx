@@ -25,6 +25,44 @@ import {
 } from "@/features/colonists/constants";
 import { getUserColonistById } from "@/features/colonists/queries";
 
+type ColonistDetailSkill = {
+  id: string;
+  name: string;
+  level: number;
+  passion: string;
+};
+
+type ColonistDetailTrait = {
+  id: string;
+  name: string;
+  description: string | null;
+};
+
+type ColonistDetail = {
+  id: string;
+  colonyId: string;
+  name: string;
+  nickname: string | null;
+  biologicalAge: number | null;
+  role: string | null;
+  status: string;
+  combatRole: string | null;
+  childhoodBackstory: string | null;
+  adulthoodBackstory: string | null;
+  incapableOf: string | null;
+  healthNotes: string | null;
+  moodNotes: string | null;
+  gearNotes: string | null;
+  personalNotes: string | null;
+  skills: ColonistDetailSkill[];
+  traits: ColonistDetailTrait[];
+  colony: {
+    id: string;
+    name: string;
+  };
+};
+
+
 type ColonistPageProps = {
   params: Promise<{
     colonyId: string;
@@ -41,11 +79,11 @@ export default async function ColonistPage({ params }: ColonistPageProps) {
 
   const { colonyId, colonistId } = await params;
 
-  const colonist = await getUserColonistById(
+  const colonist = (await getUserColonistById(
     session.user.id,
     colonyId,
     colonistId,
-  );
+  )) as ColonistDetail | null;
 
   if (!colonist) {
     notFound();

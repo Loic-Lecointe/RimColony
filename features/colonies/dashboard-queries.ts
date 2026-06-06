@@ -17,6 +17,37 @@ export async function getUserColonyDashboard(userId: string, colonyId: string) {
           traits: true,
         },
       },
+      resources: {
+        orderBy: [
+          {
+            category: "asc",
+          },
+          {
+            name: "asc",
+          },
+        ],
+      },
+      researchItems: {
+        orderBy: [
+          {
+            status: "asc",
+          },
+          {
+            priority: "asc",
+          },
+          {
+            updatedAt: "desc",
+          },
+        ],
+        include: {
+          assignedColonist: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
     },
   });
 }

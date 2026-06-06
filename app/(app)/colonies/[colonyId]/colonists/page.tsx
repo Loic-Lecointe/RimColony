@@ -22,6 +22,35 @@ import {
 } from "@/features/colonists/constants";
 import { getUserColonyWithColonists } from "@/features/colonists/queries";
 
+type ColonistSkillForPage = {
+  id: string;
+  name: string;
+  level: number;
+};
+
+type ColonistTraitForPage = {
+  id: string;
+  name: string;
+};
+
+type ColonistForPage = {
+  id: string;
+  name: string;
+  nickname: string | null;
+  role: string | null;
+  status: string;
+  personalNotes: string | null;
+  skills: ColonistSkillForPage[];
+  traits: ColonistTraitForPage[];
+};
+
+type ColonyWithColonistsForPage = {
+  id: string;
+  name: string;
+  colonists: ColonistForPage[];
+};
+
+
 type ColonistsPageProps = {
   params: Promise<{
     colonyId: string;
@@ -37,7 +66,10 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
 
   const { colonyId } = await params;
 
-  const colony = await getUserColonyWithColonists(session.user.id, colonyId);
+  const colony = (await getUserColonyWithColonists(
+    session.user.id,
+    colonyId,
+  )) as ColonyWithColonistsForPage | null;
 
   if (!colony) {
     notFound();
