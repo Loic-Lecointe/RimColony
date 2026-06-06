@@ -6,6 +6,8 @@ import { auth } from "@/auth";
 import { MainNavigation } from "@/components/layout/main-navigation";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { getUserSidebarColonies } from "@/features/colonies/queries";
+import { isDatabaseConnectionError } from "@/lib/database-errors";
 
 export default async function AppLayout({
   children,
@@ -16,6 +18,19 @@ export default async function AppLayout({
 
   if (!session?.user?.id) {
     redirect("/login" as Route);
+  }
+
+  let colonies: Awaited<ReturnType<typeof getUserSidebarColonies>> = [];
+  let coloniesUnavailable = false;
+
+  try {
+    colonies = await getUserSidebarColonies(session.user.id);
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      coloniesUnavailable = true;
+    } else {
+      throw error;
+    }
   }
 
   return (
@@ -48,17 +63,13 @@ export default async function AppLayout({
         </div>
       </header>
 
-      <div className="grid min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[280px_1fr]">
+      <div className="grid min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[300px_1fr]">
         <aside className="hidden min-h-0 border-r bg-card/55 p-4 lg:flex lg:flex-col">
-          <MainNavigation mode="desktop" />
-
-          <div className="mt-auto rounded-2xl border bg-background/70 p-4 text-xs text-muted-foreground">
-            <p className="font-semibold text-foreground">Mode application</p>
-            <p className="mt-1 leading-relaxed">
-              Les vues principales utilisent des panneaux internes pour limiter
-              le scroll global et garder les actions importantes visibles.
-            </p>
-          </div>
+          <MainNavigation
+            colonies={colonies}
+            coloniesUnavailable={coloniesUnavailable}
+            mode="desktop"
+          />
         </aside>
 
         <main className="min-h-0 overflow-hidden p-3 pb-24 sm:p-4 lg:p-5 lg:pb-5">
@@ -66,7 +77,11 @@ export default async function AppLayout({
         </main>
       </div>
 
-      <MainNavigation mode="mobile" />
+      <MainNavigation
+        colonies={colonies}
+        coloniesUnavailable={coloniesUnavailable}
+        mode="mobile"
+      />
     </div>
   );
 }

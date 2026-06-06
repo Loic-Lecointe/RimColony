@@ -85,12 +85,6 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
       <AppScreenHeader>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <Link
-              className="text-sm text-muted-foreground underline underline-offset-4"
-              href={`/colonies/${colony.id}` as Route}
-            >
-              ← Retour à la colonie
-            </Link>
             <div>
               <p className="text-sm font-medium text-muted-foreground">
                 {colony.name}
