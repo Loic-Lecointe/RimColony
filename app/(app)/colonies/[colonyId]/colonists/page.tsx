@@ -124,7 +124,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
 
                 return (
                   <Link
-                    className="block rounded-xl border p-3 transition-colors hover:bg-accent"
+                    className="block rounded-2xl border bg-background/60 p-3 transition-colors hover:bg-accent"
                     href={
                       `/colonies/${colony.id}/colonists/${colonist.id}` as Route
                     }
@@ -194,7 +194,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
             {selectedColonist ? (
               <div className="grid h-full min-h-0 gap-3 xl:grid-cols-[1fr_360px]">
                 <div className="space-y-3">
-                  <div className="rounded-xl border p-4">
+                  <div className="rounded-2xl border bg-background/60 p-4">
                     <p className="text-sm text-muted-foreground">Colon</p>
                     <h3 className="mt-1 text-2xl font-semibold">
                       {selectedColonist.name}
@@ -206,7 +206,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-3">
-                    <div className="rounded-xl border p-3">
+                    <div className="rounded-2xl border bg-background/60 p-3">
                       <p className="text-xs text-muted-foreground">Rôle</p>
                       <p className="mt-1 font-medium">
                         {selectedColonist.role
@@ -216,7 +216,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                           : "Non défini"}
                       </p>
                     </div>
-                    <div className="rounded-xl border p-3">
+                    <div className="rounded-2xl border bg-background/60 p-3">
                       <p className="text-xs text-muted-foreground">Statut</p>
                       <p className="mt-1 font-medium">
                         {
@@ -226,7 +226,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                         }
                       </p>
                     </div>
-                    <div className="rounded-xl border p-3">
+                    <div className="rounded-2xl border bg-background/60 p-3">
                       <p className="text-xs text-muted-foreground">Traits</p>
                       <p className="mt-1 font-medium">
                         {selectedColonist.traits.length}
@@ -235,7 +235,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                   </div>
                 </div>
 
-                <div className="rounded-xl border p-4">
+                <div className="rounded-2xl border bg-background/60 p-4">
                   <h3 className="font-semibold">Compétences</h3>
                   <div className="mt-3 space-y-2">
                     {[...selectedColonist.skills]

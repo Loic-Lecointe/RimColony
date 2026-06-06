@@ -107,7 +107,7 @@ export default async function ResearchPage({ params }: ResearchPageProps) {
 
   return (
     <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[380px_1fr]">
-      <section className="bg-card min-h-0 overflow-auto rounded-2xl border p-5 shadow-sm">
+      <section className="bg-card min-h-0 app-scrollbar overflow-auto rounded-2xl border p-5 shadow-sm">
         <div className="space-y-3">
           <Link
             className="text-muted-foreground text-sm underline underline-offset-4"
@@ -130,14 +130,14 @@ export default async function ResearchPage({ params }: ResearchPageProps) {
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border p-4">
+          <div className="rounded-2xl border bg-background/60 p-4">
             <p className="text-2xl font-semibold">
               {activeResearchItems.length}
             </p>
             <p className="text-muted-foreground text-sm">actives</p>
           </div>
 
-          <div className="rounded-xl border p-4">
+          <div className="rounded-2xl border bg-background/60 p-4">
             <p className="text-2xl font-semibold">
               {completedResearchItems.length}
             </p>
@@ -161,14 +161,14 @@ export default async function ResearchPage({ params }: ResearchPageProps) {
           </p>
         </div>
 
-        <div className="h-full min-h-0 overflow-auto p-4">
+        <div className="h-full min-h-0 app-scrollbar overflow-auto p-4">
           {colony.researchItems.length > 0 ? (
             <div className="grid gap-3 xl:grid-cols-2">
               {colony.researchItems.map((item) => {
                 const status = item.status as ResearchStatusValue;
 
                 return (
-                  <article className="rounded-xl border p-4" key={item.id}>
+                  <article className="rounded-2xl border bg-background/60 p-4" key={item.id}>
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="font-semibold">{item.name}</h3>
