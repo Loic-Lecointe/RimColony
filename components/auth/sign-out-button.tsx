@@ -12,7 +12,7 @@ export function SignOutButton() {
       }}
     >
       <button
-        className="hover:bg-accent rounded-md border px-3 py-2 text-sm font-medium"
+        className="rounded-xl border bg-background px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground"
         type="submit"
       >
         Déconnexion

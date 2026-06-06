@@ -78,14 +78,14 @@ export function CreateColonistForm({
           <button
             className={
               activeTab === tab.id
-                ? "rounded-xl border bg-primary px-3 py-2 text-left text-primary-foreground"
-                : "rounded-xl border bg-card px-3 py-2 text-left text-muted-foreground hover:bg-accent hover:text-foreground"
+                ? "rounded-2xl border border-primary/30 bg-primary px-4 py-3 text-left text-primary-foreground shadow-sm"
+                : "rounded-2xl border bg-background px-4 py-3 text-left text-muted-foreground transition hover:bg-accent hover:text-foreground"
             }
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             type="button"
           >
-            <span className="block text-sm font-semibold">{tab.label}</span>
+            <span className="block text-sm font-bold">{tab.label}</span>
             <span className="hidden text-xs opacity-80 xl:block">
               {tab.description}
             </span>
@@ -93,7 +93,7 @@ export function CreateColonistForm({
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto rounded-2xl border bg-card p-4">
+      <div className="app-scrollbar min-h-0 flex-1 overflow-auto rounded-3xl border bg-background/75 p-4 sm:p-5">
         <section hidden={activeTab !== "identity"}>
           <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-2 md:col-span-2">
@@ -101,7 +101,7 @@ export function CreateColonistForm({
                 Nom du colon *
               </label>
               <input
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="name"
                 name="name"
                 placeholder="Nora"
@@ -116,7 +116,7 @@ export function CreateColonistForm({
                 Surnom
               </label>
               <input
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="nickname"
                 name="nickname"
                 placeholder="Doc"
@@ -130,7 +130,7 @@ export function CreateColonistForm({
                 Âge biologique
               </label>
               <input
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="biologicalAge"
                 min={0}
                 name="biologicalAge"
@@ -145,7 +145,7 @@ export function CreateColonistForm({
                 Rôle principal
               </label>
               <select
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 defaultValue=""
                 id="role"
                 name="role"
@@ -165,7 +165,7 @@ export function CreateColonistForm({
                 Statut
               </label>
               <select
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 defaultValue="alive"
                 id="status"
                 name="status"
@@ -184,7 +184,7 @@ export function CreateColonistForm({
                 Rôle de combat
               </label>
               <select
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 defaultValue=""
                 id="combatRole"
                 name="combatRole"
@@ -204,7 +204,7 @@ export function CreateColonistForm({
         <section hidden={activeTab !== "skills"}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {skillNames.map((skillName) => (
-              <div className="rounded-xl border p-3" key={skillName}>
+              <div className="rounded-2xl border bg-card/60 p-3" key={skillName}>
                 <p className="font-medium">{skillLabels[skillName]}</p>
                 <div className="mt-3 grid grid-cols-[90px_1fr] gap-3">
                   <div className="space-y-1">
@@ -215,7 +215,7 @@ export function CreateColonistForm({
                       Niveau
                     </label>
                     <input
-                      className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                      className="w-full rounded-xl border bg-background px-2.5 py-2 text-sm"
                       defaultValue={0}
                       id={`${skillName}.level`}
                       max={20}
@@ -232,7 +232,7 @@ export function CreateColonistForm({
                       Passion
                     </label>
                     <select
-                      className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                      className="w-full rounded-xl border bg-background px-2.5 py-2 text-sm"
                       defaultValue="none"
                       id={`${skillName}.passion`}
                       name={`${skillName}.passion`}
@@ -254,7 +254,7 @@ export function CreateColonistForm({
           <div className="space-y-3">
             {Array.from({ length: 6 }, (_, index) => (
               <div
-                className="grid gap-3 rounded-xl border p-3 md:grid-cols-[220px_1fr]"
+                className="grid gap-3 rounded-2xl border bg-card/60 p-3 md:grid-cols-[220px_1fr]"
                 key={index}
               >
                 <div className="space-y-1">
@@ -265,7 +265,7 @@ export function CreateColonistForm({
                     Trait {index + 1}
                   </label>
                   <input
-                    className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                     id={`traits.${index}.name`}
                     name={`traits.${index}.name`}
                     placeholder="Travailleur acharné"
@@ -280,7 +280,7 @@ export function CreateColonistForm({
                     Description
                   </label>
                   <input
-                    className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                     id={`traits.${index}.description`}
                     name={`traits.${index}.description`}
                     placeholder="Note optionnelle"
@@ -299,7 +299,7 @@ export function CreateColonistForm({
                 Backstory enfance
               </label>
               <textarea
-                className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="min-h-24 w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="childhoodBackstory"
                 name="childhoodBackstory"
                 placeholder="Origine, passé ou contexte d’enfance..."
@@ -312,7 +312,7 @@ export function CreateColonistForm({
                 Backstory adulte
               </label>
               <textarea
-                className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="min-h-24 w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="adulthoodBackstory"
                 name="adulthoodBackstory"
                 placeholder="Métier, passé adulte, spécialisation..."
@@ -325,7 +325,7 @@ export function CreateColonistForm({
                 Incapable de
               </label>
               <input
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="incapableOf"
                 name="incapableOf"
                 placeholder="Ex : Violence, social, nettoyage..."
@@ -339,7 +339,7 @@ export function CreateColonistForm({
                 Santé
               </label>
               <textarea
-                className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="min-h-24 w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="healthNotes"
                 name="healthNotes"
                 placeholder="Blessures, précautions, opérations..."
@@ -352,7 +352,7 @@ export function CreateColonistForm({
                 Humeur
               </label>
               <textarea
-                className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="min-h-24 w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="moodNotes"
                 name="moodNotes"
                 placeholder="Risques mentaux, humeur, besoins sensibles..."
@@ -365,7 +365,7 @@ export function CreateColonistForm({
                 Équipement
               </label>
               <textarea
-                className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="min-h-24 w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="gearNotes"
                 name="gearNotes"
                 placeholder="Arme, armure, rôle défensif..."
@@ -378,7 +378,7 @@ export function CreateColonistForm({
                 Notes personnelles
               </label>
               <textarea
-                className="min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="min-h-24 w-full rounded-xl border bg-background px-3 py-2.5 text-sm"
                 id="personalNotes"
                 name="personalNotes"
                 placeholder="Historique, conseils, précautions..."
@@ -389,21 +389,21 @@ export function CreateColonistForm({
         </section>
       </div>
 
-      <div className="flex shrink-0 flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex shrink-0 flex-col gap-3 rounded-2xl border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
           Les compétences et traits sont créés en même temps que le colon.
         </p>
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
           {!compact ? (
             <Link
-              className="rounded-md border px-4 py-2 text-center text-sm font-medium hover:bg-accent"
+              className="rounded-xl border bg-background px-4 py-2.5 text-center text-sm font-semibold transition hover:bg-accent"
               href={`/colonies/${colonyId}/colonists` as Route}
             >
               Annuler
             </Link>
           ) : null}
           <button
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm disabled:opacity-60"
             disabled={isPending}
             type="submit"
           >

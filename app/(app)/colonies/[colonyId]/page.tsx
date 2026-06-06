@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { DatabaseUnavailable } from "@/components/common/database-unavailable";
+import { ColonyNavigation } from "@/components/layout/colony-navigation";
 import {
   colonyStatusLabels,
   type ColonyStatusValue,
@@ -96,8 +97,8 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
   });
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <header className="shrink-0 border-b pb-4">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] border bg-card/90 shadow-sm">
+      <header className="shrink-0 bg-muted/30 px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
             <Link
@@ -111,7 +112,7 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
               <p className="text-muted-foreground text-sm font-medium">
                 Dashboard colonie
               </p>
-              <h1 className="text-3xl font-semibold tracking-tight">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
                 {colony.name}
               </h1>
               <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
@@ -126,58 +127,16 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
               {colonyStatusLabels[colony.status as ColonyStatusValue]}
             </span>
 
-            <Link
-              className="hover:bg-accent rounded-md border px-3 py-2 text-sm font-medium"
-              href={`/colonies/${colony.id}/settings` as Route}
-            >
-              Paramètres
-            </Link>
+
           </div>
         </div>
       </header>
 
-      <nav className="shrink-0 border-b py-3">
-        <div className="flex flex-wrap gap-2">
-          <Link
-            className="hover:bg-accent rounded-md border px-3 py-2 text-sm font-medium"
-            href={`/colonies/${colony.id}/colonists` as Route}
-          >
-            Colons
-          </Link>
+      <ColonyNavigation colonyId={colony.id} />
 
-          <Link
-            className="hover:bg-accent rounded-md border px-3 py-2 text-sm font-medium"
-            href={`/colonies/${colony.id}/work-priorities` as Route}
-          >
-            Priorités
-          </Link>
-
-          <Link
-            className="hover:bg-accent rounded-md border px-3 py-2 text-sm font-medium"
-            href={`/colonies/${colony.id}/resources` as Route}
-          >
-            Ressources
-          </Link>
-
-          <Link
-            className="hover:bg-accent rounded-md border px-3 py-2 text-sm font-medium"
-            href={`/colonies/${colony.id}/research` as Route}
-          >
-            Recherches
-          </Link>
-
-          <Link
-            className="hover:bg-accent rounded-md border px-3 py-2 text-sm font-medium"
-            href={`/colonies/${colony.id}/settings` as Route}
-          >
-            Paramètres
-          </Link>
-        </div>
-      </nav>
-
-      <main className="min-h-0 flex-1 overflow-hidden pt-4">
-        <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[1.3fr_0.7fr]">
-          <section className="bg-card min-h-0 overflow-hidden rounded-2xl border shadow-sm">
+      <main className="min-h-0 flex-1 overflow-hidden p-3 sm:p-4">
+        <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)]">
+          <section className="min-h-0 overflow-hidden rounded-2xl border bg-background/75 shadow-sm">
             <div className="border-b p-4">
               <h2 className="font-semibold">Vue opérationnelle</h2>
               <p className="text-muted-foreground text-sm">
@@ -185,7 +144,7 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
               </p>
             </div>
 
-            <div className="h-full min-h-0 overflow-auto p-4">
+            <div className="app-scrollbar h-full min-h-0 overflow-auto p-4">
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-xl border p-4">
                   <p className="text-muted-foreground text-sm">Colons actifs</p>
@@ -377,12 +336,12 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
                     className="text-sm font-medium underline underline-offset-4"
                     href={`/colonies/${colony.id}/resources` as Route}
                   >
-                    Ouvrir
+                    Gérer
                   </Link>
                 </div>
               </div>
 
-              <div className="max-h-72 overflow-auto p-4">
+              <div className="app-scrollbar max-h-72 overflow-auto p-4">
                 {stats.resourcesWithStatus.length > 0 ? (
                   <div className="space-y-3">
                     {stats.resourcesWithStatus.slice(0, 6).map((resource) => (
@@ -438,12 +397,12 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
                     className="text-sm font-medium underline underline-offset-4"
                     href={`/colonies/${colony.id}/research` as Route}
                   >
-                    Ouvrir
+                    Gérer
                   </Link>
                 </div>
               </div>
 
-              <div className="max-h-72 overflow-auto p-4">
+              <div className="app-scrollbar max-h-72 overflow-auto p-4">
                 {stats.activeResearchItems.length > 0 ? (
                   <div className="space-y-3">
                     {stats.activeResearchItems.slice(0, 6).map((item) => {

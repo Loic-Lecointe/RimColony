@@ -16,10 +16,10 @@ export function CreateColonistDialog({ colonyId }: { colonyId: string }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>Nouveau colon</Button>
+        <Button className="h-10 rounded-xl px-4 text-sm font-semibold">Nouveau colon</Button>
       </DialogTrigger>
-      <DialogContent className="flex h-[calc(100dvh-3rem)] max-w-[calc(100vw-2rem)] grid-rows-[auto_1fr] flex-col gap-4 p-4 sm:max-w-6xl">
-        <DialogHeader className="shrink-0 pr-8">
+      <DialogContent className="flex h-[calc(100dvh-2rem)] max-w-[calc(100vw-1rem)] grid-rows-[auto_1fr] flex-col gap-4 rounded-3xl p-4 sm:max-w-6xl lg:h-[min(820px,calc(100dvh-3rem))]">
+        <DialogHeader className="shrink-0 rounded-2xl bg-muted/35 p-4 pr-12">
           <DialogTitle>Créer un colon</DialogTitle>
           <DialogDescription>
             Renseigne l’identité, les compétences, les traits et les notes dans

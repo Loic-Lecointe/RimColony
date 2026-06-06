@@ -3,15 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { MainNavigation } from "@/components/layout/main-navigation";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-
-const navItems = [
-  {
-    href: "/dashboard",
-    label: "Dashboard",
-  },
-] as const;
 
 export default async function AppLayout({
   children,
@@ -25,54 +19,54 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="bg-background grid h-dvh grid-rows-[auto_1fr] overflow-hidden">
-      <header className="bg-background/95 z-20 border-b backdrop-blur">
-        <div className="flex h-12 items-center justify-between px-4">
-          <Link
-            className="font-semibold tracking-tight"
-            href={"/dashboard" as Route}
-          >
-            RimColony Manager
+    <div className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden bg-background text-foreground">
+      <header className="z-30 border-b bg-card/90 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/75">
+        <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-5">
+          <Link className="group flex items-center gap-3" href={"/dashboard" as Route}>
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-base font-black text-primary-foreground shadow-sm transition group-hover:scale-105">
+              RC
+            </span>
+            <span className="min-w-0">
+              <span className="block text-base font-bold leading-tight tracking-tight">
+                RimColony
+              </span>
+              <span className="hidden text-xs leading-tight text-muted-foreground sm:block">
+                Manager de colonie
+              </span>
+            </span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <ThemeToggle />
-
-            <p className="text-muted-foreground hidden max-w-60 truncate text-sm sm:block">
-              {session.user.email}
-            </p>
-
+            <div className="hidden min-w-0 rounded-xl border bg-background px-3 py-1.5 sm:block">
+              <p className="max-w-56 truncate text-xs font-medium text-muted-foreground">
+                {session.user.email}
+              </p>
+            </div>
             <SignOutButton />
           </div>
         </div>
       </header>
 
-      <div className="grid min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[220px_1fr]">
-        <aside className="bg-card/50 hidden border-r p-3 lg:block">
-          <nav className="space-y-1">
-            {navItems.map((item) => (
-              <Link
-                className="text-muted-foreground hover:bg-accent hover:text-foreground block rounded-md px-3 py-2 text-sm font-medium"
-                href={item.href as Route}
-                key={item.href}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+      <div className="grid min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[280px_1fr]">
+        <aside className="hidden min-h-0 border-r bg-card/55 p-4 lg:flex lg:flex-col">
+          <MainNavigation mode="desktop" />
 
-          <div className="text-muted-foreground mt-6 rounded-xl border border-dashed p-3 text-xs">
-            Application compagnon non officielle. Aucun asset propriétaire du
-            jeu n’est utilisé.
+          <div className="mt-auto rounded-2xl border bg-background/70 p-4 text-xs text-muted-foreground">
+            <p className="font-semibold text-foreground">Mode application</p>
+            <p className="mt-1 leading-relaxed">
+              Les vues principales utilisent des panneaux internes pour limiter
+              le scroll global et garder les actions importantes visibles.
+            </p>
           </div>
         </aside>
 
-        <main className="min-h-0 overflow-hidden">
-          <div className="h-full min-h-0 overflow-hidden p-3 lg:p-4">
-            {children}
-          </div>
+        <main className="min-h-0 overflow-hidden p-3 pb-24 sm:p-4 lg:p-5 lg:pb-5">
+          <div className="h-full min-h-0 overflow-hidden">{children}</div>
         </main>
       </div>
+
+      <MainNavigation mode="mobile" />
     </div>
   );
 }

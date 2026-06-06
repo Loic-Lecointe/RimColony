@@ -8,7 +8,12 @@ export function AppScreen({
   className?: string;
 }>) {
   return (
-    <div className={cn("flex h-full min-h-0 flex-col overflow-hidden", className)}>
+    <div
+      className={cn(
+        "flex h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] border bg-card/90 shadow-sm ring-1 ring-black/5 dark:ring-white/5",
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -22,7 +27,12 @@ export function AppScreenHeader({
   className?: string;
 }>) {
   return (
-    <header className={cn("shrink-0 border-b pb-3", className)}>
+    <header
+      className={cn(
+        "shrink-0 border-b bg-muted/30 px-4 py-4 sm:px-5",
+        className,
+      )}
+    >
       {children}
     </header>
   );
@@ -36,7 +46,12 @@ export function AppScreenBody({
   className?: string;
 }>) {
   return (
-    <div className={cn("min-h-0 flex-1 overflow-hidden pt-3", className)}>
+    <div
+      className={cn(
+        "app-scrollbar min-h-0 flex-1 overflow-auto p-4 sm:p-5",
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -52,7 +67,7 @@ export function AppPanel({
   return (
     <section
       className={cn(
-        "min-h-0 overflow-hidden rounded-2xl border bg-card shadow-sm",
+        "min-h-0 overflow-hidden rounded-2xl border bg-background/75 shadow-sm",
         className,
       )}
     >
@@ -68,7 +83,11 @@ export function AppPanelHeader({
   children: React.ReactNode;
   className?: string;
 }>) {
-  return <div className={cn("shrink-0 border-b p-4", className)}>{children}</div>;
+  return (
+    <div className={cn("shrink-0 border-b bg-muted/25 px-4 py-3", className)}>
+      {children}
+    </div>
+  );
 }
 
 export function AppPanelBody({
@@ -78,5 +97,9 @@ export function AppPanelBody({
   children: React.ReactNode;
   className?: string;
 }>) {
-  return <div className={cn("h-full min-h-0 overflow-auto p-4", className)}>{children}</div>;
+  return (
+    <div className={cn("app-scrollbar h-full min-h-0 overflow-auto p-4", className)}>
+      {children}
+    </div>
+  );
 }
