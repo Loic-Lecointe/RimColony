@@ -1,5 +1,4 @@
 import type { Route } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
@@ -93,12 +92,6 @@ export default async function ResourcesPage({ params }: ResourcesPageProps) {
     <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[360px_1fr]">
       <section className="bg-card min-h-0 app-scrollbar overflow-auto rounded-2xl border p-5 shadow-sm">
         <div className="space-y-3">
-          <Link
-            className="text-muted-foreground text-sm underline underline-offset-4"
-            href={`/colonies/${colony.id}` as Route}
-          >
-            ← Retour à la colonie
-          </Link>
 
           <div>
             <p className="text-muted-foreground text-sm font-medium">

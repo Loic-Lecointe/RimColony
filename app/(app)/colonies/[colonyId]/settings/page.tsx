@@ -1,5 +1,4 @@
 import type { Route } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
@@ -43,12 +42,6 @@ export default async function ColonySettingsPage({
     <AppScreen>
       <AppScreenHeader>
         <div className="space-y-1">
-          <Link
-            className="text-sm text-muted-foreground underline underline-offset-4"
-            href={`/colonies/${colony.id}` as Route}
-          >
-            ← Retour à la colonie
-          </Link>
           <p className="text-sm font-medium text-muted-foreground">Paramètres</p>
           <h1 className="text-2xl font-semibold tracking-tight">
             Modifier {colony.name}
