@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Boxes,
+  CalendarDays,
   ClipboardList,
   FlaskConical,
   Settings,
@@ -48,6 +49,12 @@ export function ColonyNavigation({ colonyId }: { colonyId: string }) {
       label: "Recherches",
       shortLabel: "Recherche",
       icon: FlaskConical,
+    },
+    {
+      href: `${base}/timeline`,
+      label: "Timeline",
+      shortLabel: "Timeline",
+      icon: CalendarDays,
     },
     {
       href: `${base}/settings`,
