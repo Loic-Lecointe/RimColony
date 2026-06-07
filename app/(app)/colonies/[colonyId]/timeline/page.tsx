@@ -1,11 +1,12 @@
-import { notFound, redirect } from "next/navigation";
 import type { Route } from "next";
+import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { DatabaseUnavailable } from "@/components/common/database-unavailable";
 import { CreateColonyEventForm } from "@/features/events/components/create-colony-event-form";
 import { DeleteColonyEventButton } from "@/features/events/components/delete-colony-event-button";
 import { EditColonyEventForm } from "@/features/events/components/edit-colony-event-form";
+import { TimelineFilters } from "@/features/events/components/timeline-filters";
 import {
   colonyEventSeverityLabels,
   colonyEventTypeLabels,
@@ -13,6 +14,10 @@ import {
   type ColonyEventSeverityValue,
   type ColonyEventTypeValue,
 } from "@/features/events/constants";
+import {
+  hasActiveTimelineFilters,
+  parseTimelineFilters,
+} from "@/features/events/filters";
 import { getUserColonyWithEvents } from "@/features/events/queries";
 import {
   getDatabaseErrorMessage,
@@ -22,6 +27,11 @@ import {
 type TimelinePageProps = {
   params: Promise<{
     colonyId: string;
+  }>;
+  searchParams: Promise<{
+    type?: string | string[];
+    severity?: string | string[];
+    colonist?: string | string[];
   }>;
 };
 
@@ -62,7 +72,10 @@ function formatEventDate(date: Date) {
   }).format(date);
 }
 
-export default async function TimelinePage({ params }: TimelinePageProps) {
+export default async function TimelinePage({
+  params,
+  searchParams,
+}: TimelinePageProps) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -70,11 +83,13 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
   }
 
   const { colonyId } = await params;
+  const resolvedSearchParams = await searchParams;
+  const filters = parseTimelineFilters(resolvedSearchParams);
 
   let colony: ColonyWithEventsForPage | null;
 
   try {
-    colony = await getUserColonyWithEvents(session.user.id, colonyId);
+    colony = await getUserColonyWithEvents(session.user.id, colonyId, filters);
   } catch (error) {
     if (isDatabaseConnectionError(error)) {
       return (
@@ -96,15 +111,19 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
     (colonist) => colonist.status === "alive",
   );
 
-  const importantEvents = colony.events.filter(
+  const hasFilters = hasActiveTimelineFilters(filters);
+
+  const criticalEvents = colony.events.filter(
+    (event) => event.severity === "critical",
+  );
+
+  const majorEvents = colony.events.filter(
     (event) => event.severity === "danger" || event.severity === "critical",
   );
 
-  const recentEvents = colony.events.slice(0, 6);
-
   return (
     <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[380px_1fr]">
-      <section className="bg-card min-h-0 app-scrollbar overflow-auto rounded-2xl border p-5 shadow-sm">
+      <section className="bg-card app-scrollbar min-h-0 overflow-auto rounded-2xl border p-5 shadow-sm">
         <div>
           <p className="text-muted-foreground text-sm font-medium">
             {colony.name}
@@ -116,15 +135,24 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
           </p>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border bg-background/60 p-4">
+        <div className="mt-5 grid gap-3 sm:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-3">
+          <div className="bg-background/60 rounded-2xl border p-4">
             <p className="text-2xl font-semibold">{colony.events.length}</p>
-            <p className="text-muted-foreground text-sm">événement(s)</p>
+            <p className="text-muted-foreground text-sm">
+              {hasFilters ? "filtré(s)" : "événement(s)"}
+            </p>
           </div>
 
-          <div className="rounded-2xl border bg-background/60 p-4">
+          <div className="border-destructive/40 bg-destructive/10 rounded-2xl border p-4">
             <p className="text-destructive text-2xl font-semibold">
-              {importantEvents.length}
+              {criticalEvents.length}
+            </p>
+            <p className="text-muted-foreground text-sm">critique(s)</p>
+          </div>
+
+          <div className="rounded-2xl border border-orange-500/40 bg-orange-500/10 p-4">
+            <p className="text-2xl font-semibold text-orange-500">
+              {majorEvents.length}
             </p>
             <p className="text-muted-foreground text-sm">important(s)</p>
           </div>
@@ -139,14 +167,18 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
       </section>
 
       <section className="bg-card min-h-0 overflow-hidden rounded-2xl border shadow-sm">
-        <div className="border-b p-4">
-          <h2 className="font-semibold">Historique de la colonie</h2>
-          <p className="text-muted-foreground text-sm">
-            Les événements les plus récents apparaissent en premier.
-          </p>
+        <div className="space-y-4 border-b p-4">
+          <div>
+            <h2 className="font-semibold">Historique de la colonie</h2>
+            <p className="text-muted-foreground text-sm">
+              Les événements les plus récents apparaissent en premier.
+            </p>
+          </div>
+
+          <TimelineFilters colonists={colony.colonists} />
         </div>
 
-        <div className="h-full min-h-0 app-scrollbar overflow-auto p-4">
+        <div className="app-scrollbar h-full min-h-0 overflow-auto p-4">
           {colony.events.length > 0 ? (
             <div className="space-y-3">
               {colony.events.map((event) => {
@@ -164,7 +196,7 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
 
                 return (
                   <article
-                    className="rounded-2xl border bg-background/60 p-4"
+                    className="bg-background/60 rounded-2xl border p-4"
                     key={event.id}
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -178,14 +210,12 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
                             {colonyEventSeverityLabels[severity]}
                           </span>
 
-                          <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">
+                          <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
                             {colonyEventTypeLabels[type]}
                           </span>
                         </div>
 
-                        <h3 className="text-lg font-semibold">
-                          {event.title}
-                        </h3>
+                        <h3 className="text-lg font-semibold">{event.title}</h3>
 
                         <p className="text-muted-foreground text-sm">
                           {formatEventDate(event.eventDate)}
@@ -207,7 +237,7 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
                       </p>
                     ) : null}
 
-                    <details className="mt-4 rounded-xl border bg-card/70 p-3">
+                    <details className="bg-card/70 mt-4 rounded-xl border p-3">
                       <summary className="cursor-pointer text-sm font-medium">
                         Modifier l’événement
                       </summary>
@@ -228,11 +258,14 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
             <div className="flex h-full min-h-80 items-center justify-center rounded-2xl border border-dashed p-8 text-center">
               <div>
                 <h2 className="text-xl font-semibold">
-                  Aucun événement renseigné
+                  {hasFilters
+                    ? "Aucun événement ne correspond aux filtres"
+                    : "Aucun événement renseigné"}
                 </h2>
                 <p className="text-muted-foreground mt-2 text-sm">
-                  Ajoute un premier événement pour construire l’historique de
-                  cette run.
+                  {hasFilters
+                    ? "Modifie ou réinitialise les filtres pour afficher plus d’événements."
+                    : "Ajoute un premier événement pour construire l’historique de cette run."}
                 </p>
               </div>
             </div>
