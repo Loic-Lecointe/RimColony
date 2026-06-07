@@ -51,14 +51,29 @@ type ResearchItemForDashboard = {
   } | null;
 };
 
+type EventForDashboard = {
+  id: string;
+  title: string;
+  type: string;
+  severity: string;
+  eventDate: Date;
+  notes: string | null;
+  relatedColonist: {
+    id: string;
+    name: string;
+  } | null;
+};
+
 export function getColonyDashboardStats({
   colonists,
   resources,
   researchItems,
+  events,
 }: {
   colonists: ColonistForDashboard[];
   resources: ResourceForDashboard[];
   researchItems: ResearchItemForDashboard[];
+  events: EventForDashboard[];
 }) {
   const activeColonists = colonists.filter(
     (colonist) => colonist.status === "alive",
@@ -120,6 +135,15 @@ export function getColonyDashboardStats({
     (item) => item.status === "completed",
   );
 
+  const criticalEvents = events.filter(
+    (event) => event.severity === "critical",
+  );
+  const dangerEvents = events.filter((event) => event.severity === "danger");
+
+  const importantEvents = events.filter(
+    (event) => event.severity === "critical" || event.severity === "danger",
+  );
+
   const topSkillProfiles = activeColonists
     .flatMap((colonist) =>
       colonist.skills.map((skill) => ({
@@ -175,5 +199,9 @@ export function getColonyDashboardStats({
     activeResearchItems,
     inProgressResearchItems,
     completedResearchItems,
+    recentEvents: events,
+    importantEvents,
+    criticalEvents,
+    dangerEvents,
   };
 }

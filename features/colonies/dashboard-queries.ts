@@ -48,6 +48,25 @@ export async function getUserColonyDashboard(userId: string, colonyId: string) {
           },
         },
       },
+      events: {
+        orderBy: [
+          {
+            eventDate: "desc",
+          },
+          {
+            createdAt: "desc",
+          },
+        ],
+        take: 8,
+        include: {
+          relatedColonist: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
     },
   });
 }

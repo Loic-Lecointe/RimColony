@@ -1,11 +1,28 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import {
+  AlertTriangle,
+  Boxes,
+  CalendarDays,
+  ClipboardList,
+  FlaskConical,
+  ShieldAlert,
+  Sparkles,
+  Users,
+} from "lucide-react";
 
 import { auth } from "@/auth";
 import { DatabaseUnavailable } from "@/components/common/database-unavailable";
 import { getColonyDashboardStats } from "@/features/colonies/dashboard";
 import { getUserColonyDashboard } from "@/features/colonies/dashboard-queries";
+import {
+  colonyEventSeverityLabels,
+  colonyEventTypeLabels,
+  getColonyEventSeverityClassName,
+  type ColonyEventSeverityValue,
+  type ColonyEventTypeValue,
+} from "@/features/events/constants";
 import {
   resourceCategoryLabels,
   resourceStatusLabels,
@@ -22,12 +39,19 @@ import {
   getDatabaseErrorMessage,
   isDatabaseConnectionError,
 } from "@/lib/database-errors";
+import { cn } from "@/lib/utils";
 
 type ColonyPageProps = {
   params: Promise<{
     colonyId: string;
   }>;
 };
+
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "medium",
+  }).format(date);
+}
 
 function getResourceStatusClassName(status: "ok" | "warning" | "critical") {
   switch (status) {
@@ -53,6 +77,52 @@ function getResearchStatusClassName(status: ResearchStatusValue) {
     case "planned":
       return "border-border bg-background text-muted-foreground";
   }
+}
+
+function MetricCard({
+  icon: Icon,
+  label,
+  value,
+  helper,
+  tone = "default",
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: number | string;
+  helper: string;
+  tone?: "default" | "danger" | "warning" | "success";
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border bg-background/70 p-4 shadow-sm",
+        tone === "danger" && "border-destructive/30 bg-destructive/10",
+        tone === "warning" && "border-orange-500/30 bg-orange-500/10",
+        tone === "success" && "border-emerald-500/30 bg-emerald-500/10",
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p
+            className={cn(
+              "mt-2 text-3xl font-bold tracking-tight",
+              tone === "danger" && "text-destructive",
+              tone === "warning" && "text-orange-500",
+              tone === "success" && "text-emerald-500",
+            )}
+          >
+            {value}
+          </p>
+        </div>
+
+        <span className="rounded-xl border bg-card p-2 text-muted-foreground">
+          <Icon className="size-4" />
+        </span>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">{helper}</p>
+    </div>
+  );
 }
 
 export default async function ColonyPage({ params }: ColonyPageProps) {
@@ -89,332 +159,464 @@ export default async function ColonyPage({ params }: ColonyPageProps) {
     colonists: colony.colonists,
     resources: colony.resources,
     researchItems: colony.researchItems,
+    events: colony.events,
   });
 
+  const immediateAlertCount =
+    stats.criticalResources.length +
+    stats.criticalEvents.length +
+    stats.colonistsWithoutRole.length +
+    stats.warnings.length;
+
   return (
-<div className="grid h-full min-h-0 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)]">
-  <section className="min-h-0 overflow-hidden rounded-2xl border bg-background/75 shadow-sm">
-    <div className="border-b p-4">
-      <h2 className="font-semibold">Vue opérationnelle</h2>
-      <p className="text-muted-foreground text-sm">
-        Indicateurs principaux, alertes et suggestions.
-      </p>
-    </div>
-
-    <div className="app-scrollbar h-full min-h-0 overflow-auto p-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border p-4">
-          <p className="text-muted-foreground text-sm">Colons actifs</p>
-          <p className="mt-2 text-3xl font-semibold">
-            {stats.activeColonists}
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {stats.totalColonists} au total
-          </p>
-        </div>
-
-        <div className="rounded-xl border p-4">
-          <p className="text-muted-foreground text-sm">
-            Ressources critiques
-          </p>
-          <p className="text-destructive mt-2 text-3xl font-semibold">
-            {stats.criticalResources.length}
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {stats.warningResources.length} en attention
-          </p>
-        </div>
-
-        <div className="rounded-xl border p-4">
-          <p className="text-muted-foreground text-sm">
-            Recherches actives
-          </p>
-          <p className="mt-2 text-3xl font-semibold">
-            {stats.activeResearchItems.length}
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {stats.completedResearchItems.length} terminée(s)
-          </p>
-        </div>
-
-        <div className="rounded-xl border p-4">
-          <p className="text-muted-foreground text-sm">Incohérences</p>
-          <p className="text-destructive mt-2 text-3xl font-semibold">
-            {stats.warnings.length}
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            {stats.suggestions.length} suggestion(s)
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <section className="rounded-xl border p-4">
-          <div className="space-y-1">
-            <h2 className="font-semibold">Alertes prioritaires</h2>
-            <p className="text-muted-foreground text-sm">
-              Points à vérifier avant la prochaine session.
-            </p>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {stats.criticalResources.slice(0, 4).map((resource) => (
-              <div
-                className="border-destructive/40 bg-destructive/10 rounded-xl border p-3"
-                key={resource.id}
-              >
-                <p className="text-destructive font-medium">
-                  Stock critique : {resource.name}
+    <div className="app-scrollbar h-full min-h-0 overflow-auto xl:overflow-hidden">
+      <div className="grid min-h-full gap-4 xl:h-full xl:min-h-0 xl:grid-cols-[minmax(0,1fr)_390px] xl:overflow-hidden">
+        <section className="space-y-4 xl:min-h-0 xl:overflow-auto xl:pr-1">
+          <div className="rounded-3xl border bg-gradient-to-br from-card to-muted/40 p-5 shadow-sm">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                  Synthèse opérationnelle
                 </p>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  Quantité {resource.quantity}
-                  {resource.unit ? ` ${resource.unit}` : ""}, seuil{" "}
-                  {resource.criticalThreshold}.
+                <h2 className="mt-1 text-2xl font-bold tracking-tight">
+                  {immediateAlertCount > 0
+                    ? `${immediateAlertCount} point(s) à surveiller`
+                    : "Colonie stable pour le moment"}
+                </h2>
+                <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+                  Priorise les alertes critiques, vérifie les stocks sensibles et
+                  garde un œil sur les événements récents avant de reprendre ta
+                  run.
                 </p>
               </div>
-            ))}
 
-            {stats.colonistsWithoutRole.slice(0, 3).map((colonist) => (
-              <div className="rounded-xl border p-3" key={colonist.id}>
-                <p className="font-medium">Colon sans rôle</p>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  {colonist.name} est vivant mais n’a pas encore de rôle
-                  principal.
-                </p>
-              </div>
-            ))}
-
-            {stats.warnings.slice(0, 3).map((warning) => (
-              <div
-                className="border-destructive/40 bg-destructive/10 rounded-xl border p-3"
-                key={warning.id}
-              >
-                <p className="text-destructive font-medium">
-                  {warning.title}
-                </p>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  {warning.description}
-                </p>
-                <p className="text-muted-foreground mt-2 text-xs">
-                  {warning.colonistName} ·{" "}
-                  {workTypeLabels[warning.workType]}
-                </p>
-              </div>
-            ))}
-
-            {stats.criticalResources.length === 0 &&
-            stats.colonistsWithoutRole.length === 0 &&
-            stats.warnings.length === 0 ? (
-              <div className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
-                Aucune alerte critique pour le moment.
-              </div>
-            ) : null}
-          </div>
-        </section>
-
-        <section className="rounded-xl border p-4">
-          <div className="space-y-1">
-            <h2 className="font-semibold">Top compétences</h2>
-            <p className="text-muted-foreground text-sm">
-              Meilleurs profils selon niveau et passion.
-            </p>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {stats.topSkillProfiles.length > 0 ? (
-              stats.topSkillProfiles.map((profile) => (
-                <div
-                  className="flex items-center justify-between rounded-xl border p-3"
-                  key={`${profile.colonistId}-${profile.skillName}`}
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+                <Link
+                  className="rounded-xl border bg-background px-3 py-2 text-center text-sm font-semibold hover:bg-accent"
+                  href={`/colonies/${colony.id}/timeline` as Route}
                 >
-                  <div>
-                    <p className="font-medium">
-                      {profile.colonistName}
-                    </p>
-                    <p className="text-muted-foreground text-sm">
-                      {profile.skillLabel} · niveau {profile.level}
-                    </p>
-                  </div>
+                  Ajouter un événement
+                </Link>
+                <Link
+                  className="rounded-xl bg-primary px-3 py-2 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                  href={`/colonies/${colony.id}/work-priorities` as Route}
+                >
+                  Ajuster les priorités
+                </Link>
+              </div>
+            </div>
+          </div>
 
-                  <span className="rounded-full border px-2.5 py-1 text-xs">
-                    Score {profile.score}
-                  </span>
+          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-5">
+            <MetricCard
+              helper={`${stats.totalColonists} colon(s) au total`}
+              icon={Users}
+              label="Colons actifs"
+              value={stats.activeColonists}
+            />
+            <MetricCard
+              helper={`${stats.warningResources.length} stock(s) en attention`}
+              icon={Boxes}
+              label="Stocks critiques"
+              tone={stats.criticalResources.length > 0 ? "danger" : "success"}
+              value={stats.criticalResources.length}
+            />
+            <MetricCard
+              helper={`${stats.completedResearchItems.length} terminée(s)`}
+              icon={FlaskConical}
+              label="Recherches actives"
+              value={stats.activeResearchItems.length}
+            />
+            <MetricCard
+              helper={`${stats.dangerEvents.length} événement(s) danger`}
+              icon={CalendarDays}
+              label="Événements critiques"
+              tone={stats.criticalEvents.length > 0 ? "danger" : "default"}
+              value={stats.criticalEvents.length}
+            />
+            <MetricCard
+              helper={`${stats.suggestions.length} suggestion(s)`}
+              icon={ShieldAlert}
+              label="Priorités suspectes"
+              tone={stats.warnings.length > 0 ? "warning" : "success"}
+              value={stats.warnings.length}
+            />
+          </div>
+
+          <div className="grid gap-4 2xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
+            <section className="rounded-3xl border bg-card shadow-sm">
+              <div className="flex items-start justify-between gap-3 border-b p-4">
+                <div>
+                  <h2 className="text-lg font-bold">Priorités immédiates</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Les éléments les plus importants à traiter en premier.
+                  </p>
                 </div>
-              ))
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                Ajoute des compétences pour voir les meilleurs profils.
-              </p>
-            )}
-          </div>
-        </section>
-      </div>
+                <span className="rounded-full border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                  {immediateAlertCount}
+                </span>
+              </div>
 
-      <section className="mt-4 rounded-xl border p-4">
-        <div className="space-y-1">
-          <h2 className="font-semibold">Suggestions rapides</h2>
-          <p className="text-muted-foreground text-sm">
-            Recommandations issues du moteur de priorités.
-          </p>
-        </div>
-
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {stats.suggestions.slice(0, 4).map((suggestion) => (
-            <div className="rounded-xl border p-3" key={suggestion.id}>
-              <p className="font-medium">{suggestion.title}</p>
-              <p className="text-muted-foreground mt-1 text-sm">
-                {suggestion.description}
-              </p>
-            </div>
-          ))}
-
-          {stats.suggestions.length === 0 ? (
-            <div className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm md:col-span-2">
-              Aucune suggestion disponible pour le moment.
-            </div>
-          ) : null}
-        </div>
-      </section>
-    </div>
-  </section>
-
-  <aside className="grid min-h-0 gap-4 overflow-hidden">
-    <section className="bg-card min-h-0 overflow-hidden rounded-2xl border shadow-sm">
-      <div className="border-b p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-semibold">Ressources</h2>
-            <p className="text-muted-foreground text-sm">
-              Stocks à surveiller.
-            </p>
-          </div>
-
-          <Link
-            className="text-sm font-medium underline underline-offset-4"
-            href={`/colonies/${colony.id}/resources` as Route}
-          >
-            Gérer
-          </Link>
-        </div>
-      </div>
-
-      <div className="app-scrollbar max-h-72 overflow-auto p-4">
-        {stats.resourcesWithStatus.length > 0 ? (
-          <div className="space-y-3">
-            {stats.resourcesWithStatus.slice(0, 6).map((resource) => (
-              <div className="rounded-xl border p-3" key={resource.id}>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{resource.name}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {
-                        resourceCategoryLabels[
-                          resource.category as ResourceCategoryValue
-                        ]
-                      }
-                    </p>
-                  </div>
-
-                  <span
-                    className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getResourceStatusClassName(
-                      resource.status,
-                    )}`}
+              <div className="space-y-3 p-4">
+                {stats.criticalResources.slice(0, 3).map((resource) => (
+                  <div
+                    className="rounded-2xl border border-destructive/35 bg-destructive/10 p-4"
+                    key={resource.id}
                   >
-                    {resourceStatusLabels[resource.status]}
-                  </span>
-                </div>
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" />
+                      <div className="min-w-0">
+                        <p className="font-semibold text-destructive">
+                          Stock critique : {resource.name}
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Quantité {resource.quantity}
+                          {resource.unit ? ` ${resource.unit}` : ""}, seuil {" "}
+                          {resource.criticalThreshold}.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
 
-                <p className="text-muted-foreground mt-2 text-sm">
-                  {resource.quantity}
-                  {resource.unit ? ` ${resource.unit}` : ""} · seuil{" "}
-                  {resource.criticalThreshold}
+                {stats.criticalEvents.slice(0, 3).map((event) => (
+                  <div
+                    className="rounded-2xl border border-destructive/35 bg-destructive/10 p-4"
+                    key={event.id}
+                  >
+                    <div className="flex items-start gap-3">
+                      <CalendarDays className="mt-0.5 size-5 shrink-0 text-destructive" />
+                      <div className="min-w-0">
+                        <p className="font-semibold text-destructive">
+                          Événement critique : {event.title}
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {
+                            colonyEventTypeLabels[
+                              event.type as ColonyEventTypeValue
+                            ]
+                          }{" "}
+                          · {formatDate(event.eventDate)}
+                        </p>
+                        {event.relatedColonist ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Colon lié : {event.relatedColonist.name}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {stats.warnings.slice(0, 3).map((warning) => (
+                  <div
+                    className="rounded-2xl border border-orange-500/35 bg-orange-500/10 p-4"
+                    key={warning.id}
+                  >
+                    <div className="flex items-start gap-3">
+                      <ClipboardList className="mt-0.5 size-5 shrink-0 text-orange-500" />
+                      <div className="min-w-0">
+                        <p className="font-semibold text-orange-500">
+                          {warning.title}
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {warning.description}
+                        </p>
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          {warning.colonistName} · {" "}
+                          {workTypeLabels[warning.workType]}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {stats.colonistsWithoutRole.slice(0, 2).map((colonist) => (
+                  <div className="rounded-2xl border p-4" key={colonist.id}>
+                    <div className="flex items-start gap-3">
+                      <Users className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+                      <div className="min-w-0">
+                        <p className="font-semibold">Colon sans rôle</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {colonist.name} est vivant mais n’a pas encore de rôle
+                          principal.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {immediateAlertCount === 0 ? (
+                  <div className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                    Aucune alerte critique pour le moment.
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            <section className="rounded-3xl border bg-card shadow-sm">
+              <div className="flex items-center justify-between gap-3 border-b p-4">
+                <div>
+                  <h2 className="text-lg font-bold">Derniers événements</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Historique récent de la colonie.
+                  </p>
+                </div>
+                <Link
+                  className="rounded-xl border bg-background px-3 py-2 text-sm font-semibold hover:bg-accent"
+                  href={`/colonies/${colony.id}/timeline` as Route}
+                >
+                  Voir tout
+                </Link>
+              </div>
+
+              <div className="space-y-3 p-4">
+                {stats.recentEvents.length > 0 ? (
+                  stats.recentEvents.slice(0, 5).map((event) => {
+                    const severity = event.severity as ColonyEventSeverityValue;
+
+                    return (
+                      <div className="rounded-2xl border p-4" key={event.id}>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold">
+                              {event.title}
+                            </p>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {
+                                colonyEventTypeLabels[
+                                  event.type as ColonyEventTypeValue
+                                ]
+                              }{" "}
+                              · {formatDate(event.eventDate)}
+                            </p>
+                          </div>
+
+                          <span
+                            className={cn(
+                              "rounded-full border px-2.5 py-1 text-xs font-semibold",
+                              getColonyEventSeverityClassName(severity),
+                            )}
+                          >
+                            {colonyEventSeverityLabels[severity]}
+                          </span>
+                        </div>
+
+                        {event.relatedColonist ? (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Colon lié : {event.relatedColonist.name}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                    Aucun événement enregistré.
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+
+          <section className="rounded-3xl border bg-card shadow-sm">
+            <div className="flex items-center justify-between gap-3 border-b p-4">
+              <div>
+                <h2 className="text-lg font-bold">Suggestions rapides</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Recommandations issues du moteur de priorités.
                 </p>
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
-            Aucune ressource suivie.
-          </div>
-        )}
-      </div>
-    </section>
+              <Sparkles className="size-5 text-muted-foreground" />
+            </div>
 
-    <section className="bg-card min-h-0 overflow-hidden rounded-2xl border shadow-sm">
-      <div className="border-b p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-semibold">Recherches</h2>
-            <p className="text-muted-foreground text-sm">
-              Technologies à planifier.
-            </p>
-          </div>
+            <div className="grid gap-3 p-4 md:grid-cols-2">
+              {stats.suggestions.slice(0, 4).map((suggestion) => (
+                <div className="rounded-2xl border p-4" key={suggestion.id}>
+                  <p className="font-semibold">{suggestion.title}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {suggestion.description}
+                  </p>
+                </div>
+              ))}
 
-          <Link
-            className="text-sm font-medium underline underline-offset-4"
-            href={`/colonies/${colony.id}/research` as Route}
-          >
-            Gérer
-          </Link>
-        </div>
-      </div>
+              {stats.suggestions.length === 0 ? (
+                <div className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground md:col-span-2">
+                  Aucune suggestion disponible pour le moment.
+                </div>
+              ) : null}
+            </div>
+          </section>
+        </section>
 
-      <div className="app-scrollbar max-h-72 overflow-auto p-4">
-        {stats.activeResearchItems.length > 0 ? (
-          <div className="space-y-3">
-            {stats.activeResearchItems.slice(0, 6).map((item) => {
-              const status = item.status as ResearchStatusValue;
+        <aside className="space-y-4 xl:min-h-0 xl:overflow-auto xl:pr-1">
+          <section className="rounded-3xl border bg-card shadow-sm">
+            <div className="flex items-center justify-between gap-3 border-b p-4">
+              <div>
+                <h2 className="font-bold">Stocks</h2>
+                <p className="text-sm text-muted-foreground">
+                  Ressources suivies.
+                </p>
+              </div>
+              <Link
+                className="text-sm font-semibold underline underline-offset-4"
+                href={`/colonies/${colony.id}/resources` as Route}
+              >
+                Gérer
+              </Link>
+            </div>
 
-              return (
-                <div className="rounded-xl border p-3" key={item.id}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-medium">{item.name}</p>
-                      <p className="text-muted-foreground text-xs">
-                        {
-                          researchCategoryLabels[
-                            item.category as ResearchCategoryValue
-                          ]
-                        }
+            <div className="space-y-3 p-4">
+              {stats.resourcesWithStatus.length > 0 ? (
+                stats.resourcesWithStatus.slice(0, 5).map((resource) => (
+                  <div className="rounded-2xl border p-3" key={resource.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">
+                          {resource.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {
+                            resourceCategoryLabels[
+                              resource.category as ResourceCategoryValue
+                            ]
+                          }
+                        </p>
+                      </div>
+
+                      <span
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-xs font-semibold",
+                          getResourceStatusClassName(resource.status),
+                        )}
+                      >
+                        {resourceStatusLabels[resource.status]}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {resource.quantity}
+                      {resource.unit ? ` ${resource.unit}` : ""} · seuil {" "}
+                      {resource.criticalThreshold}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+                  Aucune ressource suivie.
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-3xl border bg-card shadow-sm">
+            <div className="flex items-center justify-between gap-3 border-b p-4">
+              <div>
+                <h2 className="font-bold">Recherches</h2>
+                <p className="text-sm text-muted-foreground">
+                  Technologies actives.
+                </p>
+              </div>
+              <Link
+                className="text-sm font-semibold underline underline-offset-4"
+                href={`/colonies/${colony.id}/research` as Route}
+              >
+                Gérer
+              </Link>
+            </div>
+
+            <div className="space-y-3 p-4">
+              {stats.activeResearchItems.length > 0 ? (
+                stats.activeResearchItems.slice(0, 5).map((item) => {
+                  const status = item.status as ResearchStatusValue;
+
+                  return (
+                    <div className="rounded-2xl border p-3" key={item.id}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold">{item.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {
+                              researchCategoryLabels[
+                                item.category as ResearchCategoryValue
+                              ]
+                            }
+                          </p>
+                        </div>
+
+                        <span
+                          className={cn(
+                            "rounded-full border px-2.5 py-1 text-xs font-semibold",
+                            getResearchStatusClassName(status),
+                          )}
+                        >
+                          {researchStatusLabels[status]}
+                        </span>
+                      </div>
+
+                      <div className="mt-3">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>
+                            {item.assignedColonist?.name ?? "Non assignée"}
+                          </span>
+                          <span>{item.progress}%</span>
+                        </div>
+
+                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full bg-primary"
+                            style={{ width: `${item.progress}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+                  Aucune recherche active.
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-3xl border bg-card shadow-sm">
+            <div className="border-b p-4">
+              <h2 className="font-bold">Top compétences</h2>
+              <p className="text-sm text-muted-foreground">
+                Profils les plus solides.
+              </p>
+            </div>
+
+            <div className="space-y-3 p-4">
+              {stats.topSkillProfiles.length > 0 ? (
+                stats.topSkillProfiles.slice(0, 5).map((profile) => (
+                  <div
+                    className="flex items-center justify-between gap-3 rounded-2xl border p-3"
+                    key={`${profile.colonistId}-${profile.skillName}`}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">
+                        {profile.colonistName}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {profile.skillLabel} · niveau {profile.level}
                       </p>
                     </div>
-
-                    <span
-                      className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getResearchStatusClassName(
-                        status,
-                      )}`}
-                    >
-                      {researchStatusLabels[status]}
+                    <span className="rounded-full border px-2.5 py-1 text-xs font-semibold">
+                      {profile.score}
                     </span>
                   </div>
-
-                  <div className="mt-3">
-                    <div className="text-muted-foreground flex items-center justify-between text-xs">
-                      <span>
-                        {item.assignedColonist?.name ?? "Non assignée"}
-                      </span>
-                      <span>{item.progress}%</span>
-                    </div>
-
-                    <div className="bg-muted mt-2 h-2 overflow-hidden rounded-full">
-                      <div
-                        className="bg-primary h-full"
-                        style={{ width: `${item.progress}%` }}
-                      />
-                    </div>
-                  </div>
+                ))
+              ) : (
+                <div className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+                  Aucune compétence renseignée.
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
-            Aucune recherche active.
-          </div>
-        )}
+              )}
+            </div>
+          </section>
+        </aside>
       </div>
-    </section>
-  </aside>
-</div>
+    </div>
   );
 }
