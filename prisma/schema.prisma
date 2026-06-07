@@ -41,6 +41,7 @@ model Colony {
   colonists Colonist[]
   resources Resource[]
   researchItems ResearchItem[]
+  events ColonyEvent[]
 
   @@unique([userId, slug])
   @@index([userId])
@@ -80,6 +81,7 @@ model Colonist {
   gearNotes          String?
   combatRole         CombatRole?
   assignedResearchItems ResearchItem[] @relation("ResearchAssignment")
+  relatedEvents ColonyEvent[] @relation("EventRelatedColonist")
 
   @@index([colonyId])
   @@index([status])
@@ -267,4 +269,50 @@ enum ResearchCategory {
   travel
   ship
   other
+}
+
+model ColonyEvent {
+  id                String              @id @default(cuid())
+  colonyId          String
+  relatedColonistId String?
+  title             String
+  type              ColonyEventType     @default(other)
+  severity          ColonyEventSeverity @default(info)
+  eventDate         DateTime            @default(now())
+  notes             String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  colony Colony @relation(fields: [colonyId], references: [id], onDelete: Cascade)
+  relatedColonist Colonist? @relation("EventRelatedColonist", fields: [relatedColonistId], references: [id], onDelete: SetNull)
+
+  @@index([colonyId])
+  @@index([relatedColonistId])
+  @@index([type])
+  @@index([severity])
+  @@index([eventDate])
+}
+
+enum ColonyEventType {
+  raid
+  disease
+  death
+  recruitment
+  birth
+  resource
+  research
+  construction
+  diplomacy
+  quest
+  weather
+  social
+  other
+}
+
+enum ColonyEventSeverity {
+  info
+  positive
+  warning
+  danger
+  critical
 }
