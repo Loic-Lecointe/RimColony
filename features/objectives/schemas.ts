@@ -32,3 +32,7 @@ export const objectiveSchema = z.object({
   dueYear: optionalInt,
   assignedColonistId: optionalString(80),
 });
+
+export const objectiveStatusUpdateSchema = z.object({
+  status: z.enum(objectiveStatuses),
+});

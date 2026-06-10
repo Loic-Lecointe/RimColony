@@ -11,7 +11,7 @@ import {
   isDatabaseConnectionError,
 } from "@/lib/database-errors";
 
-import { objectiveSchema } from "./schemas";
+import { objectiveSchema, objectiveStatusUpdateSchema } from "./schemas";
 
 export type ObjectiveFormState = {
   error?: string;
@@ -241,6 +241,60 @@ export async function deleteObjective(
     await db.colonyObjective.delete({
       where: {
         id: objective.id,
+      },
+    });
+
+    revalidatePath(`/colonies/${colonyId}`);
+    revalidatePath(`/colonies/${colonyId}/objectives`);
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      throw new Error(getDatabaseErrorMessage());
+    }
+
+    throw error;
+  }
+}
+
+export async function updateObjectiveStatus(
+  colonyId: string,
+  objectiveId: string,
+  formData: FormData,
+): Promise<void> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/login" as Route);
+  }
+
+  const parsedFields = objectiveStatusUpdateSchema.safeParse(
+    Object.fromEntries(formData),
+  );
+
+  if (!parsedFields.success) {
+    throw new Error("Statut d’objectif invalide.");
+  }
+
+  try {
+    const objective = await getOwnedObjective(
+      session.user.id,
+      colonyId,
+      objectiveId,
+    );
+
+    if (!objective) {
+      notFound();
+    }
+
+    await db.colonyObjective.update({
+      where: {
+        id: objective.id,
+      },
+      data: {
+        status: parsedFields.data.status,
+        completedAt:
+          parsedFields.data.status === "completed"
+            ? (objective.completedAt ?? new Date())
+            : null,
       },
     });
 

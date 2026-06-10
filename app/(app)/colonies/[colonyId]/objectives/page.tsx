@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { DatabaseUnavailable } from "@/components/common/database-unavailable";
 import { CreateObjectiveForm } from "@/features/objectives/components/create-objective-form";
-import { ObjectiveCard } from "@/features/objectives/components/objective-card";
+import { ObjectivesBoard } from "@/features/objectives/components/objectives-board";
 import { getUserColonyWithObjectives } from "@/features/objectives/queries";
 import {
   getDatabaseErrorMessage,
@@ -63,7 +63,7 @@ export default async function ObjectivesPage({ params }: ObjectivesPageProps) {
   );
 
   return (
-    <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[380px_1fr]">
+    <div className="grid h-full min-h-0 gap-4 2xl:grid-cols-[380px_1fr]">
       <section className="bg-card min-h-0 overflow-auto rounded-2xl border p-5 shadow-sm">
         <div>
           <p className="text-muted-foreground text-sm font-medium">
@@ -106,24 +106,19 @@ export default async function ObjectivesPage({ params }: ObjectivesPageProps) {
 
       <section className="bg-card min-h-0 overflow-hidden rounded-2xl border shadow-sm">
         <div className="border-b p-4">
-          <h2 className="font-semibold">Plan d’action</h2>
+          <h2 className="font-semibold">Board d’objectifs</h2>
           <p className="text-muted-foreground text-sm">
-            Les objectifs les plus prioritaires apparaissent en premier.
+            Suis l’avancement de tes objectifs par statut.
           </p>
         </div>
 
         <div className="h-full min-h-0 overflow-auto p-4">
           {colony.objectives.length > 0 ? (
-            <div className="space-y-3">
-              {colony.objectives.map((objective) => (
-                <ObjectiveCard
-                  colonyId={colony.id}
-                  colonists={colony.colonists}
-                  key={objective.id}
-                  objective={objective}
-                />
-              ))}
-            </div>
+            <ObjectivesBoard
+              colonyId={colony.id}
+              colonists={colony.colonists}
+              objectives={colony.objectives}
+            />
           ) : (
             <div className="flex h-full min-h-80 items-center justify-center rounded-xl border border-dashed p-8 text-center">
               <div>

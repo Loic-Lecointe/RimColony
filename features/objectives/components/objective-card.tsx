@@ -2,7 +2,11 @@
 
 import { useActionState } from "react";
 
-import { deleteObjective, updateObjective } from "../actions";
+import {
+  deleteObjective,
+  updateObjective,
+  updateObjectiveStatus,
+} from "../actions";
 import {
   objectiveCategories,
   objectiveCategoryLabels,
@@ -60,6 +64,66 @@ function getStatusClassName(status: ObjectiveStatusValue) {
   }
 }
 
+const statusTransitions: Record<
+  ObjectiveStatusValue,
+  { label: string; status: ObjectiveStatusValue }[]
+> = {
+  planned: [
+    {
+      label: "Démarrer",
+      status: "inProgress",
+    },
+    {
+      label: "Bloquer",
+      status: "blocked",
+    },
+    {
+      label: "Terminer",
+      status: "completed",
+    },
+  ],
+  inProgress: [
+    {
+      label: "Remettre à faire",
+      status: "planned",
+    },
+    {
+      label: "Bloquer",
+      status: "blocked",
+    },
+    {
+      label: "Terminer",
+      status: "completed",
+    },
+  ],
+  blocked: [
+    {
+      label: "Reprendre",
+      status: "inProgress",
+    },
+    {
+      label: "Remettre à faire",
+      status: "planned",
+    },
+    {
+      label: "Annuler",
+      status: "cancelled",
+    },
+  ],
+  completed: [
+    {
+      label: "Réouvrir",
+      status: "inProgress",
+    },
+  ],
+  cancelled: [
+    {
+      label: "Réactiver",
+      status: "planned",
+    },
+  ],
+};
+
 export function ObjectiveCard({
   colonyId,
   objective,
@@ -89,6 +153,7 @@ export function ObjectiveCard({
   const status = objective.status as ObjectiveStatusValue;
   const category = objective.category as ObjectiveCategoryValue;
   const priority = String(objective.priority) as ObjectivePriorityValue;
+  const availableTransitions = statusTransitions[status];
 
   return (
     <article className="bg-card rounded-2xl border p-4 shadow-sm">
@@ -143,6 +208,30 @@ export function ObjectiveCard({
           </button>
         </form>
       </div>
+
+      {availableTransitions.length > 0 ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {availableTransitions.map((transition) => {
+            const updateStatusWithIds = updateObjectiveStatus.bind(
+              null,
+              colonyId,
+              objective.id,
+            );
+
+            return (
+              <form action={updateStatusWithIds} key={transition.status}>
+                <input name="status" type="hidden" value={transition.status} />
+                <button
+                  className="hover:bg-accent rounded-md border px-3 py-1.5 text-xs font-medium"
+                  type="submit"
+                >
+                  {transition.label}
+                </button>
+              </form>
+            );
+          })}
+        </div>
+      ) : null}
 
       <details className="mt-4 rounded-xl border p-3">
         <summary className="cursor-pointer text-sm font-medium">
