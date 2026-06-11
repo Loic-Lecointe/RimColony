@@ -73,6 +73,9 @@ export async function getUserColonyDashboard(userId: string, colonyId: string) {
             status: "asc",
           },
           {
+            sortOrder: "asc",
+          },
+          {
             priority: "asc",
           },
           {

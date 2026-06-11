@@ -11,7 +11,11 @@ import {
   isDatabaseConnectionError,
 } from "@/lib/database-errors";
 
-import { objectiveSchema, objectiveStatusUpdateSchema } from "./schemas";
+import {
+  objectiveReorderSchema,
+  objectiveSchema,
+  objectiveStatusUpdateSchema,
+} from "./schemas";
 
 export type ObjectiveFormState = {
   error?: string;
@@ -297,6 +301,86 @@ export async function updateObjectiveStatus(
             : null,
       },
     });
+
+    revalidatePath(`/colonies/${colonyId}`);
+    revalidatePath(`/colonies/${colonyId}/objectives`);
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) {
+      throw new Error(getDatabaseErrorMessage());
+    }
+
+    throw error;
+  }
+}
+
+export async function reorderObjectives(
+  colonyId: string,
+  updates: {
+    id: string;
+    status: string;
+    sortOrder: number;
+  }[],
+): Promise<void> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/login" as Route);
+  }
+
+  const parsedUpdates = objectiveReorderSchema.safeParse(updates);
+
+  if (!parsedUpdates.success) {
+    throw new Error("Ordre des objectifs invalide.");
+  }
+
+  if (parsedUpdates.data.length === 0) {
+    return;
+  }
+
+  try {
+    const objectiveIds = parsedUpdates.data.map((update) => update.id);
+
+    const ownedObjectives = await db.colonyObjective.findMany({
+      where: {
+        id: {
+          in: objectiveIds,
+        },
+        colonyId,
+        colony: {
+          userId: session.user.id,
+        },
+      },
+      select: {
+        id: true,
+        completedAt: true,
+      },
+    });
+
+    if (ownedObjectives.length !== objectiveIds.length) {
+      throw new Error("Certains objectifs ne sont pas accessibles.");
+    }
+
+    const completedAtByObjectiveId = new Map(
+      ownedObjectives.map((objective) => [objective.id, objective.completedAt]),
+    );
+
+    await db.$transaction(
+      parsedUpdates.data.map((update) =>
+        db.colonyObjective.update({
+          where: {
+            id: update.id,
+          },
+          data: {
+            status: update.status,
+            sortOrder: update.sortOrder,
+            completedAt:
+              update.status === "completed"
+                ? (completedAtByObjectiveId.get(update.id) ?? new Date())
+                : null,
+          },
+        }),
+      ),
+    );
 
     revalidatePath(`/colonies/${colonyId}`);
     revalidatePath(`/colonies/${colonyId}/objectives`);

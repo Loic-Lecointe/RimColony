@@ -328,6 +328,7 @@ model ColonyObjective {
   category           ObjectiveCategory   @default(other)
   status             ObjectiveStatus     @default(planned)
   priority           Int                 @default(3)
+  sortOrder          Int                 @default(0)
   dueDay             Int?
   dueYear            Int?
   createdAt          DateTime            @default(now())
@@ -343,6 +344,7 @@ model ColonyObjective {
   @@index([status])
   @@index([priority])
   @@index([category])
+  @@index([sortOrder])
 }
 
 enum ObjectiveStatus {

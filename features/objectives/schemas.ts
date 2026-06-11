@@ -36,3 +36,11 @@ export const objectiveSchema = z.object({
 export const objectiveStatusUpdateSchema = z.object({
   status: z.enum(objectiveStatuses),
 });
+
+export const objectiveReorderSchema = z.array(
+  z.object({
+    id: z.string().min(1),
+    status: z.enum(objectiveStatuses),
+    sortOrder: z.number().int().min(0),
+  }),
+);

@@ -10,6 +10,7 @@ import {
   type ObjectiveStatusValue,
 } from "../constants";
 import { EditObjectiveDialog } from "./edit-objective-dialog";
+import type { ReactNode } from "react";
 
 type ColonistOption = {
   id: string;
@@ -112,10 +113,12 @@ export function ObjectiveCard({
   colonyId,
   objective,
   colonists,
+  dragHandle,
 }: {
   colonyId: string;
   objective: ObjectiveForCard;
   colonists: ColonistOption[];
+  dragHandle?: ReactNode;
 }) {
   const deleteObjectiveWithIds = deleteObjective.bind(
     null,
@@ -131,22 +134,25 @@ export function ObjectiveCard({
   return (
     <article className="bg-card rounded-2xl border p-4 shadow-sm">
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getStatusClassName(
-              status,
-            )}`}
-          >
-            {objectiveStatusLabels[status]}
-          </span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getStatusClassName(
+                status,
+              )}`}
+            >
+              {objectiveStatusLabels[status]}
+            </span>
 
-          <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
-            {objectiveCategoryLabels[category]}
-          </span>
+            <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
+              {objectiveCategoryLabels[category]}
+            </span>
 
-          <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
-            {objectivePriorityLabels[priority]}
-          </span>
+            <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
+              {objectivePriorityLabels[priority]}
+            </span>
+          </div>
+          {dragHandle ? <div className="shrink-0">{dragHandle}</div> : null}
         </div>
 
         <div>

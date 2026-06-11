@@ -29,6 +29,9 @@ export async function getUserColonyWithObjectives(
             status: "asc",
           },
           {
+            sortOrder: "asc",
+          },
+          {
             priority: "asc",
           },
           {
