@@ -67,6 +67,30 @@ export async function getUserColonyDashboard(userId: string, colonyId: string) {
           },
         },
       },
+      objectives: {
+        orderBy: [
+          {
+            status: "asc",
+          },
+          {
+            sortOrder: "asc",
+          },
+          {
+            priority: "asc",
+          },
+          {
+            updatedAt: "desc",
+          },
+        ],
+        include: {
+          assignedColonist: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
     },
   });
 }

@@ -27,6 +27,12 @@ export function ColonyNavigation({ colonyId }: { colonyId: string }) {
       exact: true,
     },
     {
+      href: `${base}/objectives`,
+      label: `Objectifs`,
+      shortLabel: "Objectifs",
+      icon: BarChart3,
+    },
+    {
       href: `${base}/colonists`,
       label: "Colons",
       shortLabel: "Colons",
@@ -65,7 +71,10 @@ export function ColonyNavigation({ colonyId }: { colonyId: string }) {
   ];
 
   return (
-    <nav className="shrink-0 border-b bg-background/60 px-3 py-2" aria-label="Modules colonie">
+    <nav
+      className="bg-background/60 shrink-0 border-b px-3 py-2"
+      aria-label="Modules colonie"
+    >
       <div className="app-scrollbar flex gap-2 overflow-x-auto pb-1">
         {items.map((item) => {
           const Icon = item.icon;

@@ -64,16 +64,35 @@ type EventForDashboard = {
   } | null;
 };
 
+type ObjectiveForDashboard = {
+  id: string;
+  title: string;
+  description: string | null;
+  category: string;
+  status: string;
+  priority: number;
+  dueDay: number | null;
+  dueYear: number | null;
+  completedAt: Date | null;
+  updatedAt: Date;
+  assignedColonist: {
+    id: string;
+    name: string;
+  } | null;
+};
+
 export function getColonyDashboardStats({
   colonists,
   resources,
   researchItems,
   events,
+  objectives,
 }: {
   colonists: ColonistForDashboard[];
   resources: ResourceForDashboard[];
   researchItems: ResearchItemForDashboard[];
   events: EventForDashboard[];
+  objectives: ObjectiveForDashboard[];
 }) {
   const activeColonists = colonists.filter(
     (colonist) => colonist.status === "alive",
@@ -144,6 +163,64 @@ export function getColonyDashboardStats({
     (event) => event.severity === "critical" || event.severity === "danger",
   );
 
+  const activeObjectives = objectives.filter(
+    (objective) =>
+      objective.status === "planned" ||
+      objective.status === "inProgress" ||
+      objective.status === "blocked",
+  );
+
+  const plannedObjectives = objectives.filter(
+    (objective) => objective.status === "planned",
+  );
+
+  const inProgressObjectives = objectives.filter(
+    (objective) => objective.status === "inProgress",
+  );
+
+  const blockedObjectives = objectives.filter(
+    (objective) => objective.status === "blocked",
+  );
+
+  const completedObjectives = objectives.filter(
+    (objective) => objective.status === "completed",
+  );
+
+  const cancelledObjectives = objectives.filter(
+    (objective) => objective.status === "cancelled",
+  );
+
+  const urgentObjectives = activeObjectives.filter(
+    (objective) => objective.priority === 1,
+  );
+
+  const highPriorityObjectives = activeObjectives.filter(
+    (objective) => objective.priority === 1 || objective.priority === 2,
+  );
+
+  const priorityObjectives = activeObjectives
+    .sort((a, b) => {
+      if (a.status === "blocked" && b.status !== "blocked") {
+        return -1;
+      }
+
+      if (a.status !== "blocked" && b.status === "blocked") {
+        return 1;
+      }
+
+      if (a.priority !== b.priority) {
+        return a.priority - b.priority;
+      }
+
+      return b.updatedAt.getTime() - a.updatedAt.getTime();
+    })
+    .slice(0, 5);
+
+  const objectiveProgress =
+    objectives.length > 0
+      ? Math.round((completedObjectives.length / objectives.length) * 100)
+      : 0;
+
   const topSkillProfiles = activeColonists
     .flatMap((colonist) =>
       colonist.skills.map((skill) => ({
@@ -203,5 +280,16 @@ export function getColonyDashboardStats({
     importantEvents,
     criticalEvents,
     dangerEvents,
+    totalObjectives: objectives.length,
+    activeObjectives,
+    plannedObjectives,
+    inProgressObjectives,
+    blockedObjectives,
+    completedObjectives,
+    cancelledObjectives,
+    urgentObjectives,
+    highPriorityObjectives,
+    priorityObjectives,
+    objectiveProgress,
   };
 }

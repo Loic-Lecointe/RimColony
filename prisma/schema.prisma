@@ -42,6 +42,7 @@ model Colony {
   resources Resource[]
   researchItems ResearchItem[]
   events ColonyEvent[]
+  objectives ColonyObjective[]
 
   @@unique([userId, slug])
   @@index([userId])
@@ -82,6 +83,7 @@ model Colonist {
   combatRole         CombatRole?
   assignedResearchItems ResearchItem[] @relation("ResearchAssignment")
   relatedEvents ColonyEvent[] @relation("EventRelatedColonist")
+  assignedObjectives ColonyObjective[] @relation("ObjectiveAssignment")
 
   @@index([colonyId])
   @@index([status])
@@ -315,4 +317,51 @@ enum ColonyEventSeverity {
   warning
   danger
   critical
+}
+
+model ColonyObjective {
+  id                 String              @id @default(cuid())
+  colonyId           String
+  assignedColonistId String?
+  title              String
+  description        String?
+  category           ObjectiveCategory   @default(other)
+  status             ObjectiveStatus     @default(planned)
+  priority           Int                 @default(3)
+  sortOrder          Int                 @default(0)
+  dueDay             Int?
+  dueYear            Int?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  completedAt        DateTime?
+
+  colony Colony @relation(fields: [colonyId], references: [id], onDelete: Cascade)
+
+  assignedColonist Colonist? @relation("ObjectiveAssignment", fields: [assignedColonistId], references: [id], onDelete: SetNull)
+
+  @@index([colonyId])
+  @@index([assignedColonistId])
+  @@index([status])
+  @@index([priority])
+  @@index([category])
+  @@index([sortOrder])
+}
+
+enum ObjectiveStatus {
+  planned
+  inProgress
+  blocked
+  completed
+  cancelled
+}
+
+enum ObjectiveCategory {
+  survival
+  defense
+  production
+  research
+  colonists
+  resources
+  construction
+  other
 }
