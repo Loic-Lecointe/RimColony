@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   Dialog,
@@ -13,7 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { updateObjective } from "../actions";
+import { updateObjective, type ObjectiveFormState } from "../actions";
 import {
   objectiveCategories,
   objectiveCategoryLabels,
@@ -62,22 +63,35 @@ export function EditObjectiveDialog({
   objective: ObjectiveForEdit;
   colonists: ColonistOption[];
 }) {
-  const updateObjectiveWithIds = updateObjective.bind(
-    null,
-    colonyId,
-    objective.id,
-  );
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<ObjectiveFormState>({});
+  const [isPending, startTransition] = useTransition();
 
-  const [state, formAction, isPending] = useActionState(
-    updateObjectiveWithIds,
-    {},
-  );
+  function handleSubmit(formData: FormData) {
+    startTransition(async () => {
+      const result = await updateObjective(
+        colonyId,
+        objective.id,
+        {},
+        formData,
+      );
+
+      setState(result);
+
+      if (result.success) {
+        router.refresh();
+        setOpen(false);
+      }
+    });
+  }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button
           className="hover:bg-accent rounded-md border px-3 py-2 text-sm font-medium"
+          onPointerDown={(event) => event.stopPropagation()}
           type="button"
         >
           Modifier
@@ -93,7 +107,7 @@ export function EditObjectiveDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={handleSubmit} className="space-y-4">
           {state.error ? (
             <div className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm">
               {state.error}
@@ -274,6 +288,7 @@ export function EditObjectiveDialog({
             <DialogClose asChild>
               <button
                 className="hover:bg-accent rounded-md border px-4 py-2 text-sm font-medium"
+                onPointerDown={(event) => event.stopPropagation()}
                 type="button"
               >
                 Annuler
@@ -283,6 +298,7 @@ export function EditObjectiveDialog({
             <button
               className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60"
               disabled={isPending}
+              onPointerDown={(event) => event.stopPropagation()}
               type="submit"
             >
               {isPending ? "Enregistrement..." : "Enregistrer"}

@@ -20,7 +20,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { reorderObjectives } from "../actions";
@@ -314,7 +313,6 @@ function SortableObjectiveCard({
   const {
     attributes,
     listeners,
-    setActivatorNodeRef,
     setNodeRef,
     transform,
     transition,
@@ -328,29 +326,19 @@ function SortableObjectiveCard({
     transition,
   };
 
-  const dragHandle = (
-    <button
-      aria-label="Déplacer l’objectif"
-      className="bg-background text-muted-foreground hover:bg-accent cursor-grab rounded-md border p-2 active:cursor-grabbing"
-      ref={setActivatorNodeRef}
-      type="button"
-      {...attributes}
-      {...listeners}
-    >
-      <GripVertical className="size-4" />
-    </button>
-  );
-
   return (
     <div
-      className={isDragging ? "opacity-50" : undefined}
+      className={`cursor-grab touch-manipulation active:cursor-grabbing ${
+        isDragging ? "opacity-50" : ""
+      }`}
       ref={setNodeRef}
       style={style}
+      {...attributes}
+      {...listeners}
     >
       <ObjectiveCard
         colonyId={colonyId}
         colonists={colonists}
-        dragHandle={dragHandle}
         objective={objective}
       />
     </div>
@@ -367,9 +355,20 @@ export function ObjectivesBoard({
   colonists: ColonistOption[];
 }) {
   const router = useRouter();
-  const [items, setItems] = useState(() => normalizeSortOrders(objectives));
+
+  const normalizedObjectives = useMemo(
+    () => normalizeSortOrders(objectives),
+    [objectives],
+  );
+
+  const [optimisticItems, setOptimisticItems] = useState<
+    ObjectiveForBoard[] | null
+  >(null);
+
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const items = optimisticItems ?? normalizedObjectives;
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -402,11 +401,12 @@ export function ObjectivesBoard({
         );
 
         router.refresh();
+        setOptimisticItems(null);
       } catch {
         setError(
           "Le déplacement n’a pas pu être enregistré. Recharge la page puis réessaie.",
         );
-        setItems(normalizeSortOrders(objectives));
+        setOptimisticItems(null);
       }
     });
   }
@@ -428,7 +428,7 @@ export function ObjectivesBoard({
       return;
     }
 
-    setItems(nextItems);
+    setOptimisticItems(nextItems);
     persistObjectives(nextItems);
   }
 
@@ -447,6 +447,7 @@ export function ObjectivesBoard({
       ) : null}
 
       <DndContext
+        id="objectives-board-dnd"
         collisionDetection={closestCorners}
         onDragEnd={handleDragEnd}
         sensors={sensors}

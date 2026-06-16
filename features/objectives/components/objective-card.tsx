@@ -1,5 +1,9 @@
 "use client";
 
+import { useTransition } from "react";
+
+import { useRouter } from "next/navigation";
+
 import { deleteObjective, updateObjectiveStatus } from "../actions";
 import {
   objectiveCategoryLabels,
@@ -10,7 +14,6 @@ import {
   type ObjectiveStatusValue,
 } from "../constants";
 import { EditObjectiveDialog } from "./edit-objective-dialog";
-import type { ReactNode } from "react";
 
 type ColonistOption = {
   id: string;
@@ -109,50 +112,63 @@ const statusTransitions: Record<
   ],
 };
 
+function stopDrag(event: React.PointerEvent<HTMLElement>) {
+  event.stopPropagation();
+}
+
 export function ObjectiveCard({
   colonyId,
   objective,
   colonists,
-  dragHandle,
 }: {
   colonyId: string;
   objective: ObjectiveForCard;
   colonists: ColonistOption[];
-  dragHandle?: ReactNode;
 }) {
-  const deleteObjectiveWithIds = deleteObjective.bind(
-    null,
-    colonyId,
-    objective.id,
-  );
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   const status = objective.status as ObjectiveStatusValue;
   const category = objective.category as ObjectiveCategoryValue;
   const priority = String(objective.priority) as ObjectivePriorityValue;
   const availableTransitions = statusTransitions[status];
 
+  function handleStatusChange(nextStatus: ObjectiveStatusValue) {
+    startTransition(async () => {
+      const formData = new FormData();
+      formData.set("status", nextStatus);
+
+      await updateObjectiveStatus(colonyId, objective.id, formData);
+      router.refresh();
+    });
+  }
+
+  function handleDelete() {
+    startTransition(async () => {
+      await deleteObjective(colonyId, objective.id);
+      router.refresh();
+    });
+  }
+
   return (
-    <article className="bg-card rounded-2xl border p-4 shadow-sm">
+    <article className="bg-card hover:border-primary/40 rounded-2xl border p-4 shadow-sm transition">
       <div className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getStatusClassName(
-                status,
-              )}`}
-            >
-              {objectiveStatusLabels[status]}
-            </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getStatusClassName(
+              status,
+            )}`}
+          >
+            {objectiveStatusLabels[status]}
+          </span>
 
-            <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
-              {objectiveCategoryLabels[category]}
-            </span>
+          <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
+            {objectiveCategoryLabels[category]}
+          </span>
 
-            <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
-              {objectivePriorityLabels[priority]}
-            </span>
-          </div>
-          {dragHandle ? <div className="shrink-0">{dragHandle}</div> : null}
+          <span className="text-muted-foreground rounded-full border px-2.5 py-1 text-xs">
+            {objectivePriorityLabels[priority]}
+          </span>
         </div>
 
         <div>
@@ -181,48 +197,44 @@ export function ObjectiveCard({
         </div>
 
         {availableTransitions.length > 0 ? (
-          <div className="flex flex-wrap gap-2 border-t pt-3">
-            {availableTransitions.map((transition) => {
-              const updateStatusWithIds = updateObjectiveStatus.bind(
-                null,
-                colonyId,
-                objective.id,
-              );
-
-              return (
-                <form action={updateStatusWithIds} key={transition.status}>
-                  <input
-                    name="status"
-                    type="hidden"
-                    value={transition.status}
-                  />
-                  <button
-                    className="hover:bg-accent rounded-md border px-2.5 py-1.5 text-xs font-medium"
-                    type="submit"
-                  >
-                    {transition.label}
-                  </button>
-                </form>
-              );
-            })}
+          <div
+            className="flex flex-wrap gap-2 border-t pt-3"
+            data-no-dnd="true"
+            onPointerDown={stopDrag}
+          >
+            {availableTransitions.map((transition) => (
+              <button
+                className="hover:bg-accent rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:opacity-50"
+                disabled={isPending}
+                key={transition.status}
+                onClick={() => handleStatusChange(transition.status)}
+                type="button"
+              >
+                {transition.label}
+              </button>
+            ))}
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+          data-no-dnd="true"
+          onPointerDown={stopDrag}
+        >
           <EditObjectiveDialog
             colonyId={colonyId}
             colonists={colonists}
             objective={objective}
           />
 
-          <form action={deleteObjectiveWithIds}>
-            <button
-              className="border-destructive/40 text-destructive hover:bg-destructive/10 rounded-md border px-3 py-2 text-sm font-medium"
-              type="submit"
-            >
-              Supprimer
-            </button>
-          </form>
+          <button
+            className="border-destructive/40 text-destructive hover:bg-destructive/10 rounded-md border px-3 py-2 text-sm font-medium disabled:opacity-50"
+            disabled={isPending}
+            onClick={handleDelete}
+            type="button"
+          >
+            {isPending ? "..." : "Supprimer"}
+          </button>
         </div>
       </div>
     </article>
