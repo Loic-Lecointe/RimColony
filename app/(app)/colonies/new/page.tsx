@@ -12,13 +12,13 @@ export default function NewColonyPage() {
     <AppScreen>
       <AppScreenHeader>
         <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">Colonies</p>
+          <p className="text-muted-foreground text-sm font-medium">Colonies</p>
           <h1 className="text-2xl font-semibold tracking-tight">
             Nouvelle colonie
           </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Crée le conteneur principal de ta run. Tu pourras ensuite ajouter les
-            colons, priorités, ressources, recherches et événements.
+          <p className="text-muted-foreground max-w-2xl text-sm">
+            Crée le conteneur principal de ta run. Tu pourras ensuite ajouter
+            les colons, priorités, ressources, recherches et événements.
           </p>
         </div>
       </AppScreenHeader>

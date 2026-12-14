@@ -42,7 +42,9 @@ export default async function ColonySettingsPage({
     <AppScreen>
       <AppScreenHeader>
         <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">Paramètres</p>
+          <p className="text-muted-foreground text-sm font-medium">
+            Paramètres
+          </p>
           <h1 className="text-2xl font-semibold tracking-tight">
             Modifier {colony.name}
           </h1>
@@ -56,12 +58,12 @@ export default async function ColonySettingsPage({
           </AppPanelBody>
         </AppPanel>
 
-        <AppPanel className="flex flex-col border-destructive/30">
+        <AppPanel className="border-destructive/30 flex flex-col">
           <AppPanelBody>
             <div className="space-y-4">
               <div className="space-y-2">
                 <h2 className="text-xl font-semibold">Zone sensible</h2>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   L’archivage masque la colonie des runs actifs, sans supprimer
                   ses données.
                 </p>
@@ -69,7 +71,7 @@ export default async function ColonySettingsPage({
 
               <form action={archiveColonyWithId}>
                 <button
-                  className="rounded-md border border-destructive/40 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10"
+                  className="border-destructive/40 text-destructive hover:bg-destructive/10 rounded-md border px-4 py-2 text-sm font-medium"
                   type="submit"
                 >
                   Archiver la colonie

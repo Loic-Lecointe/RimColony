@@ -44,7 +44,12 @@ function StatusBadge({ status }: { status: string }) {
         : "border-orange-500/35 bg-orange-500/10 text-orange-600 dark:text-orange-400";
 
   return (
-    <span className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold", tone)}>
+    <span
+      className={cn(
+        "rounded-full border px-2.5 py-1 text-xs font-semibold",
+        tone,
+      )}
+    >
       {colonyStatusLabels[status as ColonyStatusValue]}
     </span>
   );
@@ -62,17 +67,17 @@ function GlobalMetric({
   helper: string;
 }) {
   return (
-    <div className="rounded-2xl border bg-background/75 p-4 shadow-sm">
+    <div className="bg-background/75 rounded-2xl border p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="text-muted-foreground text-sm font-medium">{label}</p>
           <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
         </div>
-        <span className="rounded-xl border bg-card p-2 text-muted-foreground">
+        <span className="bg-card text-muted-foreground rounded-xl border p-2">
           <Icon className="size-4" />
         </span>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{helper}</p>
+      <p className="text-muted-foreground mt-2 text-xs">{helper}</p>
     </div>
   );
 }
@@ -101,8 +106,12 @@ export default async function DashboardPage() {
     throw error;
   }
 
-  const activeColonies = colonies.filter((colony) => colony.status === "ongoing");
-  const archivedColonies = colonies.filter((colony) => colony.status === "archived");
+  const activeColonies = colonies.filter(
+    (colony) => colony.status === "ongoing",
+  );
+  const archivedColonies = colonies.filter(
+    (colony) => colony.status === "archived",
+  );
   const latestColony = colonies[0];
 
   return (
@@ -110,20 +119,20 @@ export default async function DashboardPage() {
       <AppScreenHeader>
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0 space-y-2">
-            <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
               Vue globale
             </p>
             <h1 className="text-3xl font-bold tracking-tight">Mes colonies</h1>
-            <p className="max-w-3xl text-sm text-muted-foreground">
-              Sélectionne une run depuis la sidebar, reprends la dernière colonie
-              active ou crée une nouvelle partie à suivre.
+            <p className="text-muted-foreground max-w-3xl text-sm">
+              Sélectionne une run depuis la sidebar, reprends la dernière
+              colonie active ou crée une nouvelle partie à suivre.
             </p>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
             {latestColony ? (
               <Link
-                className="rounded-xl border bg-background px-4 py-2 text-center text-sm font-semibold hover:bg-accent"
+                className="bg-background hover:bg-accent rounded-xl border px-4 py-2 text-center text-sm font-semibold"
                 href={`/colonies/${latestColony.id}` as Route}
               >
                 Reprendre la dernière run
@@ -131,7 +140,7 @@ export default async function DashboardPage() {
             ) : null}
 
             <Link
-              className="rounded-xl bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl px-4 py-2 text-center text-sm font-semibold"
               href={"/colonies/new" as Route}
             >
               Nouvelle colonie
@@ -167,11 +176,11 @@ export default async function DashboardPage() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="font-bold">Runs disponibles</h2>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   {colonies.length} colonie(s) suivie(s)
                 </p>
               </div>
-              <ScrollText className="size-5 text-muted-foreground" />
+              <ScrollText className="text-muted-foreground size-5" />
             </div>
           </AppPanelHeader>
 
@@ -180,33 +189,33 @@ export default async function DashboardPage() {
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {colonies.map((colony) => (
                   <Link
-                    className="group flex min-h-56 flex-col rounded-3xl border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
+                    className="group bg-card hover:border-primary/35 flex min-h-56 flex-col rounded-3xl border p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                     href={`/colonies/${colony.id}` as Route}
                     key={colony.id}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="truncate text-xl font-bold tracking-tight group-hover:text-primary">
+                        <h3 className="group-hover:text-primary truncate text-xl font-bold tracking-tight">
                           {colony.name}
                         </h3>
-                        <p className="mt-1 truncate text-sm text-muted-foreground">
-                          {colony.biome ?? "Biome non renseigné"} · {" "}
+                        <p className="text-muted-foreground mt-1 truncate text-sm">
+                          {colony.biome ?? "Biome non renseigné"} ·{" "}
                           {colony.difficulty ?? "Difficulté non renseignée"}
                         </p>
                       </div>
                       <StatusBadge status={colony.status} />
                     </div>
 
-                    <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                    <p className="text-muted-foreground mt-4 line-clamp-3 text-sm leading-6">
                       {colony.mainGoal ?? "Aucun objectif principal défini."}
                     </p>
 
                     <div className="mt-auto flex items-center justify-between border-t pt-4">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Jour {colony.currentDay ?? "?"} · Année {" "}
+                      <p className="text-muted-foreground text-xs font-medium">
+                        Jour {colony.currentDay ?? "?"} · Année{" "}
                         {colony.currentYear ?? "?"}
                       </p>
-                      <span className="text-sm font-semibold text-primary">
+                      <span className="text-primary text-sm font-semibold">
                         Ouvrir →
                       </span>
                     </div>
@@ -216,15 +225,15 @@ export default async function DashboardPage() {
             ) : (
               <div className="flex h-full min-h-80 items-center justify-center rounded-3xl border border-dashed p-8 text-center">
                 <div className="max-w-md">
-                  <PlusCircle className="mx-auto size-10 text-muted-foreground" />
+                  <PlusCircle className="text-muted-foreground mx-auto size-10" />
                   <h2 className="mt-4 text-xl font-bold">
                     Aucune colonie pour l’instant
                   </h2>
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="text-muted-foreground mt-2 text-sm">
                     Crée ta première colonie pour commencer le suivi d’une run.
                   </p>
                   <Link
-                    className="mt-5 inline-flex rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                    className="bg-primary text-primary-foreground mt-5 inline-flex rounded-xl px-4 py-2 text-sm font-semibold"
                     href={"/colonies/new" as Route}
                   >
                     Créer une colonie

@@ -12,7 +12,7 @@ export function DeleteColonyEventButton({
   return (
     <form action={deleteEventWithIds}>
       <button
-        className="text-destructive hover:bg-destructive/10 rounded-md border border-destructive/40 px-3 py-2 text-sm font-medium"
+        className="text-destructive hover:bg-destructive/10 border-destructive/40 rounded-md border px-3 py-2 text-sm font-medium"
         type="submit"
       >
         Supprimer

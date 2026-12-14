@@ -32,7 +32,6 @@ type ColonyWithResourcesForPage = {
   resources: ResourceForPage[];
 };
 
-
 type ResourcesPageProps = {
   params: Promise<{
     colonyId: string;
@@ -90,9 +89,8 @@ export default async function ResourcesPage({ params }: ResourcesPageProps) {
 
   return (
     <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[360px_1fr]">
-      <section className="bg-card min-h-0 app-scrollbar overflow-auto rounded-2xl border p-5 shadow-sm">
+      <section className="bg-card app-scrollbar min-h-0 overflow-auto rounded-2xl border p-5 shadow-sm">
         <div className="space-y-3">
-
           <div>
             <p className="text-muted-foreground text-sm font-medium">
               {colony.name}
@@ -106,7 +104,7 @@ export default async function ResourcesPage({ params }: ResourcesPageProps) {
           </div>
         </div>
 
-        <div className="border-destructive/30 bg-destructive/10 mt-5 rounded-2xl border bg-background/60 p-4">
+        <div className="border-destructive/30 bg-destructive/10 bg-background/60 mt-5 rounded-2xl border p-4">
           <p className="text-destructive text-2xl font-semibold">
             {criticalResources.length}
           </p>
@@ -129,7 +127,7 @@ export default async function ResourcesPage({ params }: ResourcesPageProps) {
           </p>
         </div>
 
-        <div className="h-full min-h-0 app-scrollbar overflow-auto p-4">
+        <div className="app-scrollbar h-full min-h-0 overflow-auto p-4">
           {colony.resources.length > 0 ? (
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {colony.resources.map((resource) => {
@@ -140,7 +138,7 @@ export default async function ResourcesPage({ params }: ResourcesPageProps) {
 
                 return (
                   <article
-                    className="space-y-3 rounded-2xl border bg-background/60 p-4"
+                    className="bg-background/60 space-y-3 rounded-2xl border p-4"
                     key={resource.id}
                   >
                     <div className="flex items-start justify-between gap-3">

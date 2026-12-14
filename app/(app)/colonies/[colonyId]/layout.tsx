@@ -54,12 +54,12 @@ export default async function ColonyLayout({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] border bg-card/90 shadow-sm ring-1 ring-black/5 dark:ring-white/5">
-      <header className="shrink-0 border-b bg-muted/30 px-4 py-4 sm:px-5">
+    <div className="bg-card/90 flex h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] border shadow-sm ring-1 ring-black/5 dark:ring-white/5">
+      <header className="bg-muted/30 shrink-0 border-b px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <Link
-              className="text-sm text-muted-foreground underline underline-offset-4"
+              className="text-muted-foreground text-sm underline underline-offset-4"
               href={"/dashboard" as Route}
             >
               Toutes les colonies
@@ -70,12 +70,12 @@ export default async function ColonyLayout({
                 {colony.name}
               </h1>
 
-              <span className="rounded-full border bg-background/70 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+              <span className="bg-background/70 text-muted-foreground rounded-full border px-2.5 py-1 text-xs font-medium">
                 {colonyStatusLabels[colony.status as ColonyStatusValue]}
               </span>
             </div>
 
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-muted-foreground mt-1 text-sm">
               {colony.biome ?? "Biome non renseigné"}
             </p>
           </div>

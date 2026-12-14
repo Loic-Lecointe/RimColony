@@ -48,11 +48,7 @@ export function EditColonyEventForm({
   event: EventForForm;
   colonists: ColonistOption[];
 }) {
-  const updateEventWithIds = updateColonyEvent.bind(
-    null,
-    colonyId,
-    event.id,
-  );
+  const updateEventWithIds = updateColonyEvent.bind(null, colonyId, event.id);
 
   const [state, formAction, isPending] = useActionState(updateEventWithIds, {});
 

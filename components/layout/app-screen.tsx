@@ -10,7 +10,7 @@ export function AppScreen({
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] border bg-card/90 shadow-sm ring-1 ring-black/5 dark:ring-white/5",
+        "bg-card/90 flex h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] border shadow-sm ring-1 ring-black/5 dark:ring-white/5",
         className,
       )}
     >
@@ -29,7 +29,7 @@ export function AppScreenHeader({
   return (
     <header
       className={cn(
-        "shrink-0 border-b bg-muted/30 px-4 py-4 sm:px-5",
+        "bg-muted/30 shrink-0 border-b px-4 py-4 sm:px-5",
         className,
       )}
     >
@@ -67,7 +67,7 @@ export function AppPanel({
   return (
     <section
       className={cn(
-        "min-h-0 overflow-hidden rounded-2xl border bg-background/75 shadow-sm",
+        "bg-background/75 min-h-0 overflow-hidden rounded-2xl border shadow-sm",
         className,
       )}
     >
@@ -84,7 +84,7 @@ export function AppPanelHeader({
   className?: string;
 }>) {
   return (
-    <div className={cn("shrink-0 border-b bg-muted/25 px-4 py-3", className)}>
+    <div className={cn("bg-muted/25 shrink-0 border-b px-4 py-3", className)}>
       {children}
     </div>
   );
@@ -98,7 +98,12 @@ export function AppPanelBody({
   className?: string;
 }>) {
   return (
-    <div className={cn("app-scrollbar h-full min-h-0 overflow-auto p-4", className)}>
+    <div
+      className={cn(
+        "app-scrollbar h-full min-h-0 overflow-auto p-4",
+        className,
+      )}
+    >
       {children}
     </div>
   );

@@ -1,6 +1,12 @@
 import { Prisma } from "@prisma/client";
 
-const DATABASE_ERROR_CODES = new Set(["P1000", "P1001", "P1002", "P1008", "P1017"]);
+const DATABASE_ERROR_CODES = new Set([
+  "P1000",
+  "P1001",
+  "P1002",
+  "P1008",
+  "P1017",
+]);
 
 const DATABASE_ERROR_MESSAGES = [
   "can't reach database server",

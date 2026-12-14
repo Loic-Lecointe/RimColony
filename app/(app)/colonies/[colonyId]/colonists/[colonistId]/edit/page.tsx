@@ -50,14 +50,14 @@ export default async function EditColonistPage({
       <AppScreenHeader>
         <div className="space-y-1">
           <Link
-            className="text-sm text-muted-foreground underline underline-offset-4"
+            className="text-muted-foreground text-sm underline underline-offset-4"
             href={
               `/colonies/${colonist.colony.id}/colonists/${colonist.id}` as Route
             }
           >
             ← Retour à la fiche
           </Link>
-          <p className="text-sm font-medium text-muted-foreground">
+          <p className="text-muted-foreground text-sm font-medium">
             {colonist.colony.name}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -67,11 +67,11 @@ export default async function EditColonistPage({
       </AppScreenHeader>
 
       <AppScreenBody className="grid gap-3 xl:grid-cols-[1fr_420px]">
-        <div className="grid min-h-0 gap-3 grid-rows-[1fr_1fr]">
+        <div className="grid min-h-0 grid-rows-[1fr_1fr] gap-3">
           <AppPanel className="flex flex-col">
             <AppPanelHeader>
               <h2 className="font-semibold">Informations générales</h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted-foreground text-sm">
                 Identité, statut, notes avancées et équipement.
               </p>
             </AppPanelHeader>
@@ -83,7 +83,7 @@ export default async function EditColonistPage({
           <AppPanel className="flex flex-col">
             <AppPanelHeader>
               <h2 className="font-semibold">Compétences</h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted-foreground text-sm">
                 Niveaux 0-20 et passions.
               </p>
             </AppPanelHeader>
@@ -97,11 +97,11 @@ export default async function EditColonistPage({
           </AppPanel>
         </div>
 
-        <div className="grid min-h-0 gap-3 grid-rows-[1fr_auto]">
+        <div className="grid min-h-0 grid-rows-[1fr_auto] gap-3">
           <AppPanel className="flex flex-col">
             <AppPanelHeader>
               <h2 className="font-semibold">Traits</h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted-foreground text-sm">
                 Forces, faiblesses et particularités.
               </p>
             </AppPanelHeader>
@@ -119,7 +119,7 @@ export default async function EditColonistPage({
               <div className="space-y-3">
                 <div>
                   <h2 className="font-semibold">Zone sensible</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="text-muted-foreground mt-1 text-sm">
                     Supprime uniquement une fiche créée par erreur. Pour garder
                     l’histoire de la run, préfère changer le statut.
                   </p>
