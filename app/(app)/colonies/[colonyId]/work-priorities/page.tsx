@@ -42,13 +42,13 @@ export default async function WorkPrioritiesPage({
     <AppScreen>
       <AppScreenHeader>
         <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">
+          <p className="text-muted-foreground text-sm font-medium">
             {colony.name}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">
             Priorités de travail
           </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
+          <p className="text-muted-foreground max-w-2xl text-sm">
             1 = priorité maximale, 4 = faible priorité, désactivé ignore la
             tâche. Les suggestions ne modifient rien sans action explicite.
           </p>
@@ -58,7 +58,10 @@ export default async function WorkPrioritiesPage({
       <AppScreenBody>
         <AppPanel className="flex h-full flex-col">
           <AppPanelBody>
-            <WorkPrioritiesTable colonyId={colony.id} colonists={colony.colonists} />
+            <WorkPrioritiesTable
+              colonyId={colony.id}
+              colonists={colony.colonists}
+            />
           </AppPanelBody>
         </AppPanel>
       </AppScreenBody>

@@ -50,7 +50,6 @@ type ColonyWithColonistsForPage = {
   colonists: ColonistForPage[];
 };
 
-
 type ColonistsPageProps = {
   params: Promise<{
     colonyId: string;
@@ -86,7 +85,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
             <div>
-              <p className="text-sm font-medium text-muted-foreground">
+              <p className="text-muted-foreground text-sm font-medium">
                 {colony.name}
               </p>
               <h1 className="text-2xl font-semibold tracking-tight">Colons</h1>
@@ -103,7 +102,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="font-semibold">Liste des colons</h2>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   {activeCount} actif(s) · {colony.colonists.length} total
                 </p>
               </div>
@@ -118,7 +117,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
 
                 return (
                   <Link
-                    className="block rounded-2xl border bg-background/60 p-3 transition-colors hover:bg-accent"
+                    className="bg-background/60 hover:bg-accent block rounded-2xl border p-3 transition-colors"
                     href={
                       `/colonies/${colony.id}/colonists/${colonist.id}` as Route
                     }
@@ -129,7 +128,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                         <h3 className="truncate font-semibold">
                           {colonist.name}
                         </h3>
-                        <p className="truncate text-xs text-muted-foreground">
+                        <p className="text-muted-foreground truncate text-xs">
                           {colonist.nickname ? `${colonist.nickname} · ` : ""}
                           {colonist.role
                             ? colonistRoleLabels[
@@ -138,7 +137,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                             : "Rôle non défini"}
                         </p>
                       </div>
-                      <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+                      <span className="text-muted-foreground rounded-full border px-2 py-0.5 text-xs">
                         {
                           colonistStatusLabels[
                             colonist.status as ColonistStatusValue
@@ -150,15 +149,16 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {bestSkills.map((skill) => (
                         <span
-                          className="rounded-full bg-accent px-2 py-0.5 text-xs"
+                          className="bg-accent rounded-full px-2 py-0.5 text-xs"
                           key={skill.id}
                         >
-                          {skillLabels[skill.name as SkillNameValue]} {skill.level}
+                          {skillLabels[skill.name as SkillNameValue]}{" "}
+                          {skill.level}
                         </span>
                       ))}
                       {colonist.traits.slice(0, 2).map((trait) => (
                         <span
-                          className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground"
+                          className="text-muted-foreground rounded-full border px-2 py-0.5 text-xs"
                           key={trait.id}
                         >
                           {trait.name}
@@ -169,7 +169,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                 );
               })
             ) : (
-              <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+              <div className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
                 Aucun colon. Utilise le bouton “Nouveau colon” pour créer une
                 fiche complète en une seule fenêtre.
               </div>
@@ -180,7 +180,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
         <AppPanel className="flex flex-col">
           <AppPanelHeader>
             <h2 className="font-semibold">Aperçu rapide</h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               La fiche complète s’ouvre en cliquant sur un colon.
             </p>
           </AppPanelHeader>
@@ -188,20 +188,20 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
             {selectedColonist ? (
               <div className="grid h-full min-h-0 gap-3 xl:grid-cols-[1fr_360px]">
                 <div className="space-y-3">
-                  <div className="rounded-2xl border bg-background/60 p-4">
-                    <p className="text-sm text-muted-foreground">Colon</p>
+                  <div className="bg-background/60 rounded-2xl border p-4">
+                    <p className="text-muted-foreground text-sm">Colon</p>
                     <h3 className="mt-1 text-2xl font-semibold">
                       {selectedColonist.name}
                     </h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="text-muted-foreground mt-1 text-sm">
                       {selectedColonist.personalNotes ??
                         "Aucune note personnelle."}
                     </p>
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-3">
-                    <div className="rounded-2xl border bg-background/60 p-3">
-                      <p className="text-xs text-muted-foreground">Rôle</p>
+                    <div className="bg-background/60 rounded-2xl border p-3">
+                      <p className="text-muted-foreground text-xs">Rôle</p>
                       <p className="mt-1 font-medium">
                         {selectedColonist.role
                           ? colonistRoleLabels[
@@ -210,8 +210,8 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                           : "Non défini"}
                       </p>
                     </div>
-                    <div className="rounded-2xl border bg-background/60 p-3">
-                      <p className="text-xs text-muted-foreground">Statut</p>
+                    <div className="bg-background/60 rounded-2xl border p-3">
+                      <p className="text-muted-foreground text-xs">Statut</p>
                       <p className="mt-1 font-medium">
                         {
                           colonistStatusLabels[
@@ -220,8 +220,8 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                         }
                       </p>
                     </div>
-                    <div className="rounded-2xl border bg-background/60 p-3">
-                      <p className="text-xs text-muted-foreground">Traits</p>
+                    <div className="bg-background/60 rounded-2xl border p-3">
+                      <p className="text-muted-foreground text-xs">Traits</p>
                       <p className="mt-1 font-medium">
                         {selectedColonist.traits.length}
                       </p>
@@ -229,7 +229,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border bg-background/60 p-4">
+                <div className="bg-background/60 rounded-2xl border p-4">
                   <h3 className="font-semibold">Compétences</h3>
                   <div className="mt-3 space-y-2">
                     {[...selectedColonist.skills]
@@ -240,8 +240,10 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                           className="flex items-center justify-between gap-3 text-sm"
                           key={skill.id}
                         >
-                          <span>{skillLabels[skill.name as SkillNameValue]}</span>
-                          <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+                          <span>
+                            {skillLabels[skill.name as SkillNameValue]}
+                          </span>
+                          <span className="text-muted-foreground rounded-full border px-2 py-0.5 text-xs">
                             {skill.level}
                           </span>
                         </div>
@@ -250,7 +252,7 @@ export default async function ColonistsPage({ params }: ColonistsPageProps) {
                 </div>
               </div>
             ) : (
-              <div className="flex h-full items-center justify-center rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+              <div className="text-muted-foreground flex h-full items-center justify-center rounded-xl border border-dashed p-8 text-center text-sm">
                 Aucun colon à afficher.
               </div>
             )}

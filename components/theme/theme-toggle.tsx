@@ -44,11 +44,11 @@ export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
 
   if (!mounted) {
-    return <div className="h-10 w-[132px] rounded-xl border bg-muted/40" />;
+    return <div className="bg-muted/40 h-10 w-[132px] rounded-xl border" />;
   }
 
   return (
-    <div className="inline-flex rounded-xl border bg-background p-1 shadow-xs">
+    <div className="bg-background inline-flex rounded-xl border p-1 shadow-xs">
       {themes.map((item) => {
         const Icon = item.icon;
         const isActive = (theme ?? "system") === item.value;
@@ -59,8 +59,8 @@ export function ThemeToggle() {
             aria-pressed={isActive}
             className={
               isActive
-                ? "rounded-lg bg-primary px-2.5 py-2 text-primary-foreground"
-                : "rounded-lg px-2.5 py-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                ? "bg-primary text-primary-foreground rounded-lg px-2.5 py-2"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg px-2.5 py-2 transition"
             }
             key={item.value}
             onClick={() => setTheme(item.value)}

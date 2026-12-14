@@ -34,18 +34,21 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden bg-background text-foreground">
-      <header className="z-30 border-b bg-card/90 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/75">
+    <div className="bg-background text-foreground grid h-dvh grid-rows-[auto_1fr] overflow-hidden">
+      <header className="bg-card/90 supports-[backdrop-filter]:bg-card/75 z-30 border-b shadow-sm backdrop-blur">
         <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-5">
-          <Link className="group flex items-center gap-3" href={"/dashboard" as Route}>
-            <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-base font-black text-primary-foreground shadow-sm transition group-hover:scale-105">
+          <Link
+            className="group flex items-center gap-3"
+            href={"/dashboard" as Route}
+          >
+            <span className="bg-primary text-primary-foreground flex size-10 items-center justify-center rounded-2xl text-base font-black shadow-sm transition group-hover:scale-105">
               RC
             </span>
             <span className="min-w-0">
-              <span className="block text-base font-bold leading-tight tracking-tight">
+              <span className="block text-base leading-tight font-bold tracking-tight">
                 RimColony
               </span>
-              <span className="hidden text-xs leading-tight text-muted-foreground sm:block">
+              <span className="text-muted-foreground hidden text-xs leading-tight sm:block">
                 Manager de colonie
               </span>
             </span>
@@ -53,8 +56,8 @@ export default async function AppLayout({
 
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <ThemeToggle />
-            <div className="hidden min-w-0 rounded-xl border bg-background px-3 py-1.5 sm:block">
-              <p className="max-w-56 truncate text-xs font-medium text-muted-foreground">
+            <div className="bg-background hidden min-w-0 rounded-xl border px-3 py-1.5 sm:block">
+              <p className="text-muted-foreground max-w-56 truncate text-xs font-medium">
                 {session.user.email}
               </p>
             </div>
@@ -64,7 +67,7 @@ export default async function AppLayout({
       </header>
 
       <div className="grid min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[300px_1fr]">
-        <aside className="hidden min-h-0 border-r bg-card/55 p-4 lg:flex lg:flex-col">
+        <aside className="bg-card/55 hidden min-h-0 border-r p-4 lg:flex lg:flex-col">
           <MainNavigation
             colonies={colonies}
             coloniesUnavailable={coloniesUnavailable}

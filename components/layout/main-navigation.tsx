@@ -44,7 +44,7 @@ export function MainNavigation({
     return (
       <nav
         aria-label="Navigation mobile"
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur lg:hidden"
+        className="bg-card/95 fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-2 rounded-2xl border p-2 shadow-lg backdrop-blur lg:hidden"
       >
         <Link
           className={cn(
@@ -89,9 +89,12 @@ export function MainNavigation({
   }
 
   return (
-    <nav aria-label="Navigation principale" className="flex h-full min-h-0 flex-col gap-5">
+    <nav
+      aria-label="Navigation principale"
+      className="flex h-full min-h-0 flex-col gap-5"
+    >
       <div className="space-y-1">
-        <p className="px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="text-muted-foreground px-3 text-xs font-semibold tracking-wide uppercase">
           Général
         </p>
 
@@ -121,11 +124,15 @@ export function MainNavigation({
                 <Icon className="size-4" />
               </span>
               <span className="min-w-0">
-                <span className="block font-semibold leading-tight">{item.label}</span>
+                <span className="block leading-tight font-semibold">
+                  {item.label}
+                </span>
                 <span
                   className={cn(
                     "block text-xs leading-tight",
-                    isActive ? "text-primary-foreground/75" : "text-muted-foreground",
+                    isActive
+                      ? "text-primary-foreground/75"
+                      : "text-muted-foreground",
                   )}
                 >
                   {item.description}
@@ -138,21 +145,21 @@ export function MainNavigation({
 
       <div className="min-h-0 flex-1 overflow-hidden">
         <div className="mb-2 flex items-center justify-between px-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
             Mes colonies
           </p>
-          <span className="rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground">
+          <span className="text-muted-foreground rounded-full border px-2 py-0.5 text-[11px]">
             {colonies.length}
           </span>
         </div>
 
         {coloniesUnavailable ? (
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+          <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-2xl border p-3 text-xs">
             <div className="flex items-center gap-2 font-medium">
               <AlertTriangle className="size-4" />
               Colonies indisponibles
             </div>
-            <p className="mt-1 text-destructive/80">
+            <p className="text-destructive/80 mt-1">
               Impossible de charger la liste. Vérifie la base de données.
             </p>
           </div>
@@ -169,22 +176,22 @@ export function MainNavigation({
                       "group block rounded-2xl border px-3 py-3 transition",
                       isActive
                         ? "border-primary/30 bg-accent text-foreground shadow-sm"
-                        : "border-transparent text-muted-foreground hover:border-border hover:bg-accent hover:text-foreground",
+                        : "text-muted-foreground hover:border-border hover:bg-accent hover:text-foreground border-transparent",
                     )}
                     href={href}
                     key={colony.id}
                   >
-                    <span className="block truncate text-sm font-semibold leading-tight">
+                    <span className="block truncate text-sm leading-tight font-semibold">
                       {colony.name}
                     </span>
-                    <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    <span className="text-muted-foreground mt-1 block truncate text-xs">
                       {colony.biome ?? "Biome non renseigné"}
                     </span>
                   </Link>
                 );
               })
             ) : (
-              <div className="rounded-2xl border border-dashed p-3 text-xs text-muted-foreground">
+              <div className="text-muted-foreground rounded-2xl border border-dashed p-3 text-xs">
                 Aucune colonie active. Crée une run pour l’ajouter ici.
               </div>
             )}

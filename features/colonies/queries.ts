@@ -20,7 +20,6 @@ export async function getUserColonyById(userId: string, colonyId: string) {
   });
 }
 
-
 export async function getUserSidebarColonies(userId: string) {
   return db.colony.findMany({
     where: {

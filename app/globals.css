@@ -140,7 +140,7 @@
   input,
   select,
   textarea {
-    @apply border-input bg-background text-foreground shadow-xs transition-colors placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25;
+    @apply border-input bg-background text-foreground placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/25 shadow-xs transition-colors focus-visible:ring-2;
   }
 
   button,
@@ -152,7 +152,12 @@
 @layer utilities {
   .app-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 45%,
+        transparent
+      )
+      transparent;
   }
 
   .app-scrollbar::-webkit-scrollbar {
@@ -172,6 +177,6 @@
   }
 
   .glass-panel {
-    @apply border bg-card/90 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/75;
+    @apply bg-card/90 supports-[backdrop-filter]:bg-card/75 border shadow-sm backdrop-blur;
   }
 }

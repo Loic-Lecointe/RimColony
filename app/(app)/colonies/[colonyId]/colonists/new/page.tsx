@@ -41,15 +41,17 @@ export default async function NewColonistPage({
       <AppScreenHeader>
         <div className="space-y-1">
           <Link
-            className="text-sm text-muted-foreground underline underline-offset-4"
+            className="text-muted-foreground text-sm underline underline-offset-4"
             href={`/colonies/${colony.id}/colonists` as Route}
           >
             ← Retour aux colons
           </Link>
-          <p className="text-sm font-medium text-muted-foreground">
+          <p className="text-muted-foreground text-sm font-medium">
             {colony.name}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">Nouveau colon</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Nouveau colon
+          </h1>
         </div>
       </AppScreenHeader>
 
